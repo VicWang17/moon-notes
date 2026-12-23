@@ -1,4 +1,4 @@
-"""Opt in to weekday composition from existing news files; never collect external data."""
+"""Opt-in weekday jobs for the local edition or project review."""
 
 import argparse
 import os
@@ -8,10 +8,15 @@ from pathlib import Path
 
 arg = argparse.ArgumentParser()
 arg.add_argument("--app", type=Path, default=Path("/Applications/Moon Notes.app"))
-arg.add_argument("--time", type=str, default="08:30")
+arg.add_argument("--time", type=str)
+arg.add_argument("--job", choices=("daily", "recap", "recap-previous"), default="daily")
 arg.add_argument("--remove", action="store_true")
 opts = arg.parse_args()
-label = "org.moonnotes.open.daily"
+label = "org.moonnotes.open." + opts.job
+opts.time = (
+    opts.time
+    or {"daily": "08:30", "recap": "21:10", "recap-previous": "00:05"}[opts.job]
+)
 path = Path.home() / "Library/LaunchAgents" / (label + ".plist")
 domain = "gui/" + str(os.getuid())
 if not opts.remove:
@@ -21,10 +26,13 @@ if not opts.remove:
     import datetime
 
     t = datetime.datetime.strptime(opts.time, "%H:%M")
-    plan = [dict(Weekday=i, Hour=t.hour, Minute=t.minute) for i in range(1, 6)]
+    plan = [
+        dict(Weekday=i, Hour=t.hour, Minute=t.minute)
+        for i in (range(2, 7) if opts.job == "recap-previous" else range(1, 6))
+    ]
     config = dict(
         Label=label,
-        ProgramArguments=["/usr/bin/python3", "-I", str(engine), "--daily"],
+        ProgramArguments=["/usr/bin/python3", "-I", str(engine), "--" + opts.job],
         StartCalendarInterval=plan,
         ProcessType="Background",
     )

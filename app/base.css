@@ -15,7 +15,7 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   --mono: 'SF Mono', Menlo, monospace;
-  --serif: 'Songti SC', STSong, 'Times New Roman', serif;
+  --serif: 'PingFang SC', -apple-system, sans-serif;
   --wid: 1050px;
   --pad: clamp(24px, 4vw, 68px);
   --sz: 16px;

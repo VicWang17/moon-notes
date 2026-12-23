@@ -51,7 +51,12 @@ function toast(t) {
 }
 function modal(title, html) {
   dialog.innerHTML =
-    '<div class="head"><h2>' + title + '</h2>' + button('close', '', 'X', '', '关闭') + '</div>' + html;
+    '<div class="head"><h2>' +
+    title +
+    '</h2>' +
+    button('close', '', 'X', '', '关闭') +
+    '</div>' +
+    html;
   if (!dialog.open) dialog.showModal();
 }
 const native = window.webkit?.messageHandlers?.moon;
@@ -309,7 +314,10 @@ async function handleDraft(a, b) {
   const d = drafts.find((x) => x.id === b);
   if (!d || reviewing) return;
   if (a === 'dropDraft' || (a === 'redoDraft' && d.body)) {
-    if ($('#draftTitle') && ($('#draftTitle').value !== d.title || $('#draftBody').value !== d.body)) {
+    if (
+      $('#draftTitle') &&
+      ($('#draftTitle').value !== d.title || $('#draftBody').value !== d.body)
+    ) {
       let box = $('.reviewNote'),
         existing = $('#draftConfirm');
       if (existing) existing.remove();
@@ -379,7 +387,9 @@ async function handleDraft(a, b) {
       if (q.sync) planSync();
       toast('已保存到 ' + r.file);
     } else
-      toast(retry ? r.error || 'Gemini 已完成草稿' : a === 'holdDraft' ? '草稿已保存' : '已放弃草稿');
+      toast(
+        retry ? r.error || 'Gemini 已完成草稿' : a === 'holdDraft' ? '草稿已保存' : '已放弃草稿',
+      );
   } finally {
     reviewing = false;
     await pollDrafts(true);
@@ -468,7 +478,8 @@ function sectionLink(a, title, icon) {
       : view === 'edit'
         ? Object.keys(fileTypes).find((k) => fileTypes[k] === notes[which]?.type)
         : view;
-  const count = a === 'inbox' ? drafts.length : a === 'tasks' ? tasks.filter((t) => !t.done).length : 0;
+  const count =
+    a === 'inbox' ? drafts.length : a === 'tasks' ? tasks.filter((t) => !t.done).length : 0;
   return button(
     a,
     '<span>' + title + '</span>' + (count ? '<em>' + count + '</em>' : ''),
@@ -584,7 +595,8 @@ async function revisit(back) {
   try {
     folder = rec.folder;
     pageIdx = rec.pageIdx;
-    if (['press', 'home'].includes(rec.view) && dayPick !== rec.dayPick) await readIssue(rec.dayPick);
+    if (['press', 'home'].includes(rec.view) && dayPick !== rec.dayPick)
+      await readIssue(rec.dayPick);
     move(rec.view, rec.which);
     if (rec.filter && $('#find')) {
       filter = rec.filter;
@@ -621,6 +633,8 @@ function newPaper() {
       button('recheck', '刷新', 'RefreshCw') +
       '</div><h3>今天的版面，留给你的阅读和思考。</h3><p>把日期命名的 Markdown 稿件放进「稿件」下的新闻、工作或技术目录。阅读原稿无需 AI。</p>' +
       button('root', '打开数据目录', 'FolderOpen') +
+      recapButton() +
+      recapInfo() +
       '</section>'
     );
   if (!edition)
@@ -675,7 +689,9 @@ function newPaper() {
     artButton() +
     (edition.picture ? button('picture', '整版图片', 'Image') : '') +
     (pressing ? '<span>正在编排…</span>' : '') +
-    '</div><div class="sm danger">' +
+    '</div>' +
+    recapInfo() +
+    '<div class="sm danger">' +
     esc(issueError || edition.error || edition.figureError || '') +
     '</div></section>'
   );
@@ -702,7 +718,8 @@ function filesPage() {
           .split('/')
           .map(
             (s, i, a) =>
-              I('ChevronRight') + button('dir:' + dirs.indexOf(a.slice(0, i + 1).join('/')), esc(s)),
+              I('ChevronRight') +
+              button('dir:' + dirs.indexOf(a.slice(0, i + 1).join('/')), esc(s)),
           )
           .join('')
       : '') +
@@ -729,11 +746,14 @@ function fileRows() {
     .filter(
       (n) =>
         !n.removed &&
+        !n.transient &&
         (!folder || n.file?.startsWith(folder + '/')) &&
         (n.name + ' ' + n.file + ' ' + textOf(n.body)).toLowerCase().includes(filter.toLowerCase()),
     )
     .sort((a, b) =>
-      orderBy === 'name' ? a.name.localeCompare(b.name, 'zh-CN') : (b.mtime || 0) - (a.mtime || 0),
+      orderBy === 'name'
+        ? baseName(a.file || a.name).localeCompare(baseName(b.file || b.name), 'zh-CN')
+        : (b.mtime || 0) - (a.mtime || 0),
     );
   return (
     rows
@@ -758,7 +778,7 @@ function fileRows() {
               '</small>',
             '',
             'fn',
-            n.name,
+            baseName(n.file || n.name),
           ) +
           button('manage:' + n.i, '', 'Ellipsis', '', '文件操作') +
           '</div>'
@@ -787,6 +807,8 @@ function deskSearch() {
         .filter(
           (n) =>
             !n.removed &&
+            !n.transient &&
+            (!n.day || n.day <= dateKey()) &&
             (!query || [n.name, n.file, textOf(n.body)].join(' ').toLowerCase().includes(query)),
         )
         .sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
@@ -797,7 +819,13 @@ function deskSearch() {
             '<div><b>' +
               esc(n.name) +
               '</b><small>' +
-              esc(n.file ? dirName(n.file) : n.type) +
+              esc(
+                n.file && /\/(工作总结|每日技术点)\//.test(n.file)
+                  ? baseName(n.file)
+                  : n.file
+                    ? dirName(n.file)
+                    : n.type,
+              ) +
               '</small></div>',
             n.day ? 'CalendarDays' : 'FileText',
             i ? 'hit' : 'hit lit',
@@ -910,6 +938,7 @@ function deskAction(a, b) {
       '日报操作',
       '<div class="options">' +
         button('archive', '查看往期', 'History') +
+        recapButton() +
         button('recheck', '刷新原稿', 'RefreshCw') +
         button(
           'publish',
@@ -937,12 +966,7 @@ function deskAction(a, b) {
     return true;
   }
   if (a === 'theme') {
-    style = style === 't' ? 'w' : 't';
-    document.body.dataset.s = style;
-    if ($('#scene')) landscape($('#scene'));
-    redrawRail();
-    updateToolbar();
-    save();
+    applyAppearance(true);
     return true;
   }
   if ((a === 'focus' && view !== 'edit') || (a === 'download' && view !== 'edit')) {
@@ -1024,10 +1048,11 @@ document.addEventListener(
 );
 
 document.addEventListener('contextmenu', (e) => {
-  const el = e.target.closest('.files .fn');
+  if (!vault) return;
+  const el = e.target.closest('.files .fn, .managed .entry, #hits [data-a^="read:"]');
   if (!el) return;
   e.preventDefault();
-  manage(+el.dataset.a.split(':')[1]);
+  act('manage:' + (el.closest('[data-doc]')?.dataset.doc ?? el.dataset.a.split(':')[1]));
 });
 
 let todoBase = null,
@@ -1074,6 +1099,104 @@ function applyTodos(x, sent) {
   if (x.taskConflict) toast('两台设备同时编辑了待办，已保留修改，请核对清单');
 }
 
+// A manual choice lasts until the next scheduled change, including across restarts.
+const appearance = { auto: true, day: '07:00', night: '19:00', until: 0 };
+const validClock = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+function loadAppearance(d) {
+  if (!d || !validClock(d.day) || !validClock(d.night) || d.day === d.night) return;
+  Object.assign(appearance, {
+    auto: d.auto === true,
+    day: d.day,
+    night: d.night,
+    until: Number.isFinite(d.until) ? d.until : 0,
+  });
+}
+function themeSchedule(now) {
+  const transitions = [];
+  for (const [clock, mode] of [
+    [appearance.day, 'w'],
+    [appearance.night, 't'],
+  ]) {
+    const [hour, minute] = clock.split(':').map(Number);
+    for (const offset of [-1, 0, 1]) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, minute);
+      transitions.push({ at: at.getTime(), mode });
+    }
+  }
+  transitions.sort((a, b) => a.at - b.at);
+  const i = transitions.findIndex((x) => x.at > now.getTime());
+  return { mode: transitions[i - 1].mode, next: transitions[i].at };
+}
+let appearanceTimer;
+function applyAppearance(manual = false, initial = false) {
+  clearTimeout(appearanceTimer);
+  const now = new Date();
+  const { mode, next } = themeSchedule(now);
+  if (manual) appearance.until = appearance.auto ? next : 0;
+  else if (appearance.until <= now.getTime() || appearance.until > next) appearance.until = 0;
+  const target = manual
+    ? style === 'w'
+      ? 't'
+      : 'w'
+    : appearance.auto && !appearance.until
+      ? mode
+      : style;
+  if (appearance.auto) {
+    const deadline = appearance.until || next;
+    appearanceTimer = setTimeout(
+      () => applyAppearance(),
+      Math.min(60000, deadline - now.getTime() + 20),
+    );
+  }
+  if (initial) {
+    style = target;
+    return;
+  }
+  if (target === style) return;
+  style = target;
+  document.body.dataset.s = style;
+  if ($('#scene')) landscape($('#scene'));
+  redrawRail();
+  updateToolbar();
+  save();
+}
+window.addEventListener('focus', () => applyAppearance());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) applyAppearance();
+});
+function appearanceFields() {
+  return (
+    '<section class="appearance"><label><input type="checkbox" id="autoTheme" ' +
+    (appearance.auto ? 'checked' : '') +
+    '> 按时间切换外观</label>' +
+    '<div class="themeTimes"><label>纸间 · 亮色<input type="time" id="lightAt" value="' +
+    appearance.day +
+    '"></label>' +
+    '<label>终端 · 暗色<input type="time" id="darkAt" value="' +
+    appearance.night +
+    '"></label></div>' +
+    '<p id="themeHelp" role="status">按 Mac 本地时间切换。手动换肤会保持到下个切换点。</p></section>'
+  );
+}
+function saveAppearance() {
+  const auto = $('#autoTheme').checked,
+    day = $('#lightAt').value,
+    night = $('#darkAt').value;
+  if (auto && (!validClock(day) || !validClock(night) || day === night)) {
+    $('#themeHelp').textContent = '请设置两个不同的切换时间。';
+    $('#themeHelp').classList.add('danger');
+    return false;
+  }
+  if (auto !== appearance.auto || day !== appearance.day || night !== appearance.night) {
+    if (validClock(day) && validClock(night) && day !== night)
+      Object.assign(appearance, { day, night });
+    appearance.auto = auto;
+    appearance.until = 0;
+    applyAppearance();
+  }
+  return true;
+}
+
 let loaded = true,
   serial = 0,
   chosen = [];
@@ -1086,6 +1209,7 @@ try {
     groups = d.groups;
     todoBase = d.todoBase || null;
     style = d.style;
+    loadAppearance(d.appearance);
     railHidden = !!d.railHidden;
     font = d.font;
     show.splice(0, show.length, ...d.show);
@@ -1102,6 +1226,7 @@ try {
 } catch (e) {
   loaded = false;
 }
+applyAppearance(false, true);
 function save() {
   if (!loaded) {
     toast('无法读取本地数据，已暂停保存。请导出副本。');
@@ -1110,21 +1235,24 @@ function save() {
   if (vault) trackTasks();
   const id = ++serial;
   const indicator = (t) => {
-    if (id === serial && $('#save')) $('#save').textContent = t;
+    if (id === serial && $('#save'))
+      $('#save').textContent = notes[which]?.transient ? '写下内容后自动保存' : t;
   };
   try {
+    const saved = notes.filter((n) => !n.transient && !n.removed);
     const data = JSON.stringify({
-      notes,
+      notes: saved,
       tasks,
       groups,
       todoBase,
       style,
+      appearance,
       font,
       show,
       aiProvider,
       autoArt,
       report,
-      chosen,
+      chosen: chosen.map((i) => saved.indexOf(notes[i])).filter((i) => i >= 0),
       railHidden,
     });
     if (native) {
@@ -1188,33 +1316,28 @@ const goodName = (s) =>
     .trim()
     .slice(0, 65) || '未命名';
 function docMD(n) {
-  if (n.raw != null) return n.raw;
-  let box = document.createElement('div');
+  if (n.raw != null && !n.markdownEdited) return n.raw;
+  const box = document.createElement('div');
   box.innerHTML = n.body;
-  return '# ' + (n.day || n.name) + '\n\n' + md(box).trim() + '\n';
+  const name = n.day || n.name;
+  const source = n.raw || '';
+  const match = source.match(/^# ([^\r\n]*)(?:\r?\n|$)/);
+  const header = match && n.name === n.originalName ? match[1] : name;
+  const prefix = !match && source && n.name === n.originalName ? '' : '# ' + header + '\n\n';
+  return prefix + Markdown.stringify(box, source.slice(match?.[0].length || 0)) + '\n';
 }
 function parseFile(f) {
   let lines = f.text.split(/\r?\n/),
     name = baseName(f.file).slice(0, -3);
   if (lines[0]?.startsWith('# ')) name = lines.shift().slice(2);
   if (f.file.includes('/工作总结/') && name === '每日工作内容')
-    name = baseName(f.file).slice(0, -3) + ' · 工作总结';
+    name = baseName(f.file).slice(0, -3);
   const day = f.file.match(/\/日记\/(\d{4}-\d\d-\d\d)\.md$/)?.[1];
-  let body =
-    lines
-      .filter((l) => l.trim())
-      .map((l) => {
-        let s = esc(l).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        return l.startsWith('## ')
-          ? '<h2>' + s.slice(3) + '</h2>'
-          : l.startsWith('> ')
-            ? '<blockquote>' + s.slice(5) + '</blockquote>'
-            : l.startsWith('- ')
-              ? '<ul><li>' + s.slice(2) + '</li></ul>'
-              : '<p>' + s + '</p>';
-      })
-      .join('') || '<p><br></p>';
+  const body = Markdown.html(lines.join('\n')) || '<p><br></p>';
   return {
+    mdVersion: Markdown.version,
+    markdownEdited: false,
+    originalName: day ? dayName(day) : name,
     name: day ? dayName(day) : name,
     body,
     day,
@@ -1229,6 +1352,10 @@ function parseFile(f) {
   };
 }
 function stage(n) {
+  if (n.transient) {
+    if (!textOf(n.body).trim() && !n.body.includes('<img')) return;
+    delete n.transient;
+  }
   if (!vault || !loaded || n.removed) return;
   n.pending = ++dirtySeq;
   n.mtime = Date.now() / 1000;
@@ -1291,10 +1418,18 @@ async function scanVault() {
     let n = notes.find((x) => x.file === f.file && !x.removed);
     found.add(f.file);
     if (!n) {
-      notes.push(parseFile(f));
+      const parsed = parseFile(f);
+      const blank =
+        parsed.day &&
+        notes.find((x) => x.transient && x.day === parsed.day && x.target === parsed.from);
+      if (blank) {
+        Object.assign(blank, parsed);
+        delete blank.transient;
+        if (view === 'edit' && blank === notes[which]) render();
+      } else notes.push(parsed);
       continue;
     }
-    if (n.rev === f.rev || n.pending) {
+    if ((n.rev === f.rev && n.mdVersion === Markdown.version) || n.pending) {
       if (!n.pending && f.time) n.mtime = f.time;
       continue;
     }
@@ -1308,7 +1443,8 @@ async function scanVault() {
     if (n.file && !found.has(n.file) && !n.pending && !(view === 'edit' && n === notes[which]))
       n.removed = true;
   if (info.skipped) toast('已略过 ' + info.skipped + ' 个过大或非 UTF-8 文件');
-  if (view === 'library' && !dialog.open && !$('#find')?.matches(':focus')) render();
+  if (['library', 'quick'].includes(view) && !dialog.open && !$('#find')?.matches(':focus'))
+    render();
   else {
     redrawRail();
     save();
@@ -1392,12 +1528,19 @@ function syncPanel() {
       '</div>',
   );
 }
-function manage(i) {
+async function manage(i) {
   const n = notes[i];
-  if (!n.file) return toast('文件仍在保存');
+  if (!n || n.removed) return;
+  readEditor();
+  if (n.transient) return toast('空白日记尚未创建文件');
+  await flushFiles();
+  if (n.removed) return;
+  if (!n.file || n.pending) return fail(Error('文件还未保存，请稍后重试'));
   modal(
     '文件管理',
-    '<form id="manage"><label>文件名<input type="text" id="fname" value="' +
+    '<form id="manage"><label>文件名<input type="text" id="fname" maxlength="65" ' +
+      (n.day ? 'readonly aria-label="日记按日期命名"' : '') +
+      ' value="' +
       esc(baseName(n.file).slice(0, -3)) +
       '" required></label><label>移动到<select id="dest">' +
       opt(dirs, dirName(n.file)) +
@@ -1406,11 +1549,15 @@ function manage(i) {
       button('show:' + i, 'Finder') +
       '<button class="primary">保存</button></div></form>',
   );
+  $('#manage')
+    .querySelectorAll('[data-a]')
+    .forEach((btn) => (btn.type = 'button'));
   $('#manage').onsubmit = (e) => {
     e.preventDefault();
     const dest = $('#dest').value + '/' + goodName($('#fname').value) + '.md';
     if (n.file === dest) return dialog.close();
-    if (n.day && baseName(dest) !== baseName(n.file)) return toast('日记按日期命名，请保留日期');
+    if (n.day && baseName(dest) !== baseName(n.file))
+      return fail(Error('日记按日期命名，请保留日期'));
     fileMove(n.file, dest).catch(fail);
   };
 }
@@ -1428,12 +1575,15 @@ function fail(e) {
 }
 async function fileMove(file, dest) {
   await flushFiles();
+  const moving = notes.filter(
+    (n) => !n.removed && (n.file === file || n.file?.startsWith(file + '/')),
+  );
+  if (moving.some((n) => n.pending)) throw Error('文件未保存，暂时不能移动');
   await bridge('move', { file, dest });
-  for (let n of notes)
-    if (!n.removed && (n.file === file || n.file?.startsWith(file + '/'))) {
-      n.file = dest + n.file.slice(file.length);
-      n.from = dirName(n.file);
-    }
+  for (const n of moving) {
+    n.file = dest + n.file.slice(file.length);
+    Object.assign(n, parseFile({ file: n.file, text: docMD(n), rev: n.rev, time: n.mtime }));
+  }
   if (folder === file) folder = dest;
   else if (dest.endsWith('.md')) folder = dirName(dest);
   dialog.close();
@@ -1492,8 +1642,42 @@ function nameForm(a) {
     }
   };
 }
+let trashItems = [];
+async function showTrash() {
+  const rows = await bridge('trashList');
+  trashItems = rows;
+  const contents = rows
+    .map(
+      (r, i) =>
+        '<div class="managed trashRow"><div><b>' +
+        esc(baseName(r.file)) +
+        '</b><small>' +
+        esc(dirName(r.file)) +
+        ' · ' +
+        esc(r.time) +
+        '</small></div>' +
+        button('restore:' + i, '还原') +
+        '</div>',
+    )
+    .join('');
+  modal(
+    '本机回收站',
+    (contents || '<p class="sm">回收站是空的</p>') +
+      '<p class="sm">还原到原文件夹。同名文件会保留，个人同步里的文件会重新上传。</p>' +
+      button('openBin', '在 Finder 中打开', 'FolderOpen'),
+  );
+}
 async function fileAction(a, b) {
-  if (a === 'bin') await bridge('bin');
+  if (a === 'bin') await showTrash();
+  if (a === 'openBin') await bridge('bin');
+  if (a === 'restore') {
+    const row = trashItems[b];
+    await bridge('restore', { stamp: row.stamp, file: row.file });
+    dialog.close();
+    planSync();
+    await scanVault();
+    toast('已还原到 ' + dirName(row.file));
+  }
   if (a === 'sync') syncPanel();
   if (a === 'syncNow') {
     await syncNow();
@@ -1510,10 +1694,12 @@ async function fileAction(a, b) {
     render();
   }
   if (['mkdir', 'newfile', 'renameDir'].includes(a)) nameForm(a);
-  if (a === 'manage') manage(+b);
+  if (a === 'manage') await manage(+b);
   if (a === 'root') return bridge('openData');
   if (['show', 'reveal'].includes(a))
-    await bridge('reveal', { file: a === 'show' ? notes[b].file : a === 'root' ? cloudRoot : folder });
+    await bridge('reveal', {
+      file: a === 'show' ? notes[b].file : a === 'root' ? cloudRoot : folder,
+    });
   if (a === 'trash' || a === 'delDir') {
     let key = a === 'trash' ? notes[b].file : folder;
     modal(
@@ -1524,17 +1710,25 @@ async function fileAction(a, b) {
         button('close', '取消') +
         '<button id="doTrash" class="danger">确认移走</button></div>',
     );
-    $('#doTrash').onclick = async () => {
+    $('#doTrash').onclick = async (e) => {
+      const confirm = e.currentTarget;
+      confirm.disabled = true;
       try {
         await flushFiles();
-        await bridge('trash', { file: key });
+        const n = a === 'trash' ? notes[b] : null;
+        if (n && (n.removed || n.pending || n.file !== key)) throw Error('文件已变化，请重新选择');
+        await bridge('trash', { file: key, rev: n?.rev });
         dialog.close();
-        if (a === 'delDir') folder = dirName(folder);
-        else notes[b].removed = true;
-        await scanVault();
-        render();
+        if (!n) folder = dirName(folder);
+        else n.removed = true;
         planSync();
+        if (n && view === 'edit' && n === notes[which])
+          move(n.type === '随笔' ? 'quick' : n.day ? 'home' : 'library');
+        else render();
+        await scanVault();
+        toast('已移到本机回收站');
       } catch (e) {
+        confirm.disabled = false;
         fail(e);
       }
     };
@@ -1546,6 +1740,85 @@ let edition = null,
   pressing = false,
   issueError = '',
   loading = 0;
+const reviewPhases = {
+  collect: '整理本机资料…',
+  analysis: 'Codex 分析中…',
+  writing: 'Gemini 写作中…',
+  archive: '正在归档…',
+};
+let manualReview = '';
+function recapButton() {
+  if (!edition?.review) return '';
+  const r = edition.review;
+  const label =
+    reviewPhases[r.phase] ||
+    (manualReview ? '正在复盘…' : r.error ? '重试复盘' : r.available ? '更新复盘' : '生成复盘');
+  return button('recap', label, 'NotebookText', '', '工作总结与每日技术点');
+}
+function recapInfo() {
+  const r = edition?.review;
+  if (!r) return '';
+  if (r.error)
+    return '<p class="sm danger">' + esc(r.error) + (r.available ? ' · 已保留上一版' : '') + '</p>';
+  if (reviewPhases[r.phase])
+    return '<p class="sm" role="status">' + esc(reviewPhases[r.phase]) + '</p>';
+  if (!r.available) return '';
+  const c = r.counts || {};
+  return (
+    (r.sync ? '<p class="sm danger">' + esc(r.sync) + '</p>' : '') +
+    '<p class="sm" title="只统计筛选后的本机工作资料">月笺复盘　' +
+    esc(r.time) +
+    '　·　Codex ' +
+    Number(c.Codex) +
+    ' 条　/　Antigravity ' +
+    Number(c.Antigravity) +
+    ' 条　/　Git ' +
+    Number(c.Git) +
+    ' 次提交　·　Gemini 成稿</p>'
+  );
+}
+async function recapAction() {
+  if (!edition || manualReview || reviewPhases[edition.review?.phase])
+    return toast('复盘进行中，稍后刷新');
+  if (dialog.open) dialog.close();
+  const day = edition.day;
+  manualReview = day;
+  edition.review = { ...edition.review, phase: 'collect', error: '' };
+  paintPress();
+  let polling = false;
+  const poll = setInterval(async () => {
+    if (polling || manualReview !== day || edition?.day !== day) return;
+    polling = true;
+    try {
+      const r = await bridge('reviewStatus', { day });
+      if (
+        manualReview === day &&
+        edition?.day === day &&
+        reviewPhases[r.phase] &&
+        r.phase !== edition.review?.phase
+      ) {
+        edition.review = r;
+        paintPress();
+      }
+    } catch {
+    } finally {
+      polling = false;
+    }
+  }, 3000);
+  try {
+    await bridge('recap', { day });
+    toast('工作总结和每日技术点已生成');
+    await scanVault();
+    await syncNow();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    clearInterval(poll);
+    manualReview = '';
+    if (day === edition?.day) await readIssue(dayPick);
+  }
+}
+
 function paperEntries() {
   return newPaper();
 }
@@ -1563,6 +1836,7 @@ function artButton() {
 function paperFoot() {
   return (
     '<div class="row pressfoot">' +
+    recapButton() +
     button('recheck', '', 'RefreshCw', '', '刷新原稿') +
     button(
       'publish',
@@ -1597,24 +1871,7 @@ function previewFigure() {
   );
 }
 function richReport(txt) {
-  return txt
-    .split('\n')
-    .map((l) => {
-      const safe = esc(l.replace(/^#+\s*/, ''))
-        .replace(
-          /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-          (m, t, u) => '<a href="' + u + '" target="_blank" rel="noreferrer">' + t + '</a>',
-        )
-        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-      return /^#/.test(l)
-        ? '<h3>' + safe + '</h3>'
-        : l === '---'
-          ? '<hr>'
-          : l.trim()
-            ? '<p>' + safe + '</p>'
-            : '';
-    })
-    .join('');
+  return Markdown.html(txt);
 }
 function figureBlock() {
   const f = edition.figure;
@@ -1630,7 +1887,11 @@ function figureBlock() {
     '<figure class="techFig">' +
     button(
       'diagram',
-      '<img alt="' + esc(f.title + ' ' + f.note) + '" src="data:image/svg+xml;base64,' + f.image + '">',
+      '<img alt="' +
+        esc(f.title + ' ' + f.note) +
+        '" src="data:image/svg+xml;base64,' +
+        f.image +
+        '">',
       '',
       '',
       '放大图解',
@@ -1646,17 +1907,7 @@ function figureBlock() {
   );
 }
 function techStory(s) {
-  const lines = s.body.split('\n'),
-    key = edition.figure?.anchor;
-  const k = key ? lines.findIndex((l) => l.startsWith('#') && l.includes(key)) : -1;
-  let idx = k < 0 ? 0 : k + 1;
-  if (k >= 0 && key !== '当天改动') {
-    while (idx < lines.length && !lines[idx].trim()) idx++;
-    if (idx < lines.length && !/^[#|]/.test(lines[idx])) idx++;
-  }
-  return (
-    richReport(lines.slice(0, idx).join('\n')) + figureBlock() + richReport(lines.slice(idx).join('\n'))
-  );
+  return Markdown.report(s.body, figureBlock(), edition.figure?.anchor);
 }
 function zoomDiagram() {
   const f = edition.figure;
@@ -1720,6 +1971,7 @@ function paperView() {
     '</div>' +
     paperFoot() +
     '</div>' +
+    recapInfo() +
     (pageIdx < 0
       ? leadStory(o, h) +
         '<div class="duo">' +
@@ -1734,7 +1986,9 @@ function paperView() {
         o.sections
           .map((s, i) =>
             i === 0
-              ? '<div class="newsMore">' + button('section:0', '阅读新闻全文', 'ArrowUpRight') + '</div>'
+              ? '<div class="newsMore">' +
+                button('section:0', '阅读新闻全文', 'ArrowUpRight') +
+                '</div>'
               : '<article class="brief"><small>' +
                 s.label +
                 '　/　' +
@@ -1772,7 +2026,11 @@ function paperView() {
 function paintPress() {
   if (dialog.open) return;
   if (view === 'home' && $('.paperSlot')) $('.paperSlot').innerHTML = paperEntries();
-  if (view === 'press' && !document.querySelector('#issueDate:focus') && !getSelection()?.toString())
+  if (
+    view === 'press' &&
+    !document.querySelector('#issueDate:focus') &&
+    !getSelection()?.toString()
+  )
     render();
 }
 async function readIssue(day = '', generate = false) {
@@ -1945,7 +2203,13 @@ const opt = (l, v) =>
   l
     .map(
       (a) =>
-        '<option ' + (a === v ? 'selected' : '') + ' value="' + esc(a) + '">' + esc(a) + '</option>',
+        '<option ' +
+        (a === v ? 'selected' : '') +
+        ' value="' +
+        esc(a) +
+        '">' +
+        esc(a) +
+        '</option>',
     )
     .join('');
 function todos() {
@@ -1959,10 +2223,13 @@ function todos() {
       (status === 'today' && !t.done && t.due && t.due <= dateKey()),
   );
   visible.sort(
-    (a, b) => a.done - b.done || b.star - a.star || (a.due || '9999').localeCompare(b.due || '9999'),
+    (a, b) =>
+      a.done - b.done || b.star - a.star || (a.due || '9999').localeCompare(b.due || '9999'),
   );
   const tabs = ['', ...groups]
-    .map((g, i) => button('choose:' + i, esc(g || '全部'), '', group === g ? 'picked' : '', g || '全部'))
+    .map((g, i) =>
+      button('choose:' + i, esc(g || '全部'), '', group === g ? 'picked' : '', g || '全部'),
+    )
     .join('');
   return (
     '<section class="todo"><div class="head"><h2>待办事项 <small>' +
@@ -2019,7 +2286,13 @@ function todos() {
             'tasktitle',
             '编辑 ' + t.title,
           ) +
-          button('star:' + t.i, '', 'Star', t.star ? 'star' : '', t.star ? '取消置顶' : '置顶待办') +
+          button(
+            'star:' + t.i,
+            '',
+            'Star',
+            t.star ? 'star' : '',
+            t.star ? '取消置顶' : '置顶待办',
+          ) +
           '</div>',
       )
       .join('') +
@@ -2150,6 +2423,10 @@ function renameGroup(i, del = false) {
   groupEdit();
 }
 function openDay(day = dateKey()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || shift(day, 0) !== day || day > dateKey()) {
+    if ($('#cal')) $('#cal').value = notes[which].day;
+    return toast('日记只能选择今天或更早的日期');
+  }
   let i = notes.findIndex((n) => !n.removed && n.day === day);
   if (i < 0) {
     notes.push({
@@ -2161,9 +2438,9 @@ function openDay(day = dateKey()) {
       date: day.slice(5).replace('-', '.'),
       day,
       desc: '',
+      transient: true,
     });
     i = notes.length - 1;
-    stage(notes[i]);
   }
   move('edit', i);
   focusText();
@@ -2183,19 +2460,36 @@ function dates(day) {
   return (
     '<div class="datebar">' +
     button('day:-1', '', 'ChevronLeft', '', '前一天') +
-    '<input id="cal" aria-label="选择日记日期" type="date" value="' +
+    '<input id="cal" aria-label="选择日记日期" type="date" max="' +
+    dateKey() +
+    '" value="' +
     day +
     '">' +
-    button('day:1', '', 'ChevronRight', '', '后一天') +
+    button('day:1', '', 'ChevronRight', '', '后一天').replace(
+      '<button ',
+      day >= dateKey() ? '<button disabled ' : '<button ',
+    ) +
     (day !== dateKey() ? button('journal', '今天') : '') +
     button('history', '历史', 'History') +
     '</div>'
   );
 }
+function refreshDayLimit() {
+  const cal = $('#cal');
+  if (!cal || cal.max === dateKey()) return;
+  cal.max = dateKey();
+  $('.datebar [data-a="day:1"]').disabled = notes[which].day >= cal.max;
+}
+window.addEventListener('focus', refreshDayLimit);
+setInterval(refreshDayLimit, 30000);
 function editor() {
   const n = notes[which];
+  const section = (n.file || n.target || '').split('/')[1] || n.type;
+  const personal = n.day || section === '随笔' || section === '日记';
   return (
-    '<div class="docspace"><div class="docarea"><div class="dochead">' +
+    '<div class="docspace" data-kind="' +
+    (personal ? 'personal' : 'note') +
+    '"><div class="docarea"><div class="dochead">' +
     (n.day
       ? dates(n.day)
       : '<span class="where">' + I('Folder') + esc(n.file ? dirName(n.file) : n.from) + '</span>') +
@@ -2212,7 +2506,7 @@ function editor() {
       .map(([a, b, c]) => button('format:' + a, '', b, '', c))
       .join('') +
     button('size', '', 'Type', '', '文字大小') +
-    (vault && n.file ? button('show:' + which, '', 'FolderOpen', '', '在 Finder 中显示') : '') +
+    (vault ? button('manage:' + which, '', 'Ellipsis', '', '文件管理') : '') +
     button('download', '', 'Download', '', '导出副本') +
     button('assist', '', 'Sparkles', '', 'AI 整理') +
     button('focus', '', focusMode ? 'Minimize2' : 'Scan', '', '切换专注') +
@@ -2236,7 +2530,7 @@ function readEditor() {
   const el = $('.editor');
   if (!el) return;
   const copy = el.cloneNode(true),
-    title = copy.querySelector('h1:first-child'),
+    title = copy.querySelector(':scope > h1:first-child'),
     n = notes[which];
   if (title && !n.day) {
     n.name = title.textContent.trim() || '未命名笔记';
@@ -2244,7 +2538,8 @@ function readEditor() {
   }
   n.body = copy.innerHTML || '<p><br></p>';
   if (changed) {
-    delete n.raw;
+    n.markdownEdited = true;
+    n.mdVersion = Markdown.version;
     stage(n);
     n.desc = copy.textContent.slice(0, 65);
     changed = false;
@@ -2260,32 +2555,47 @@ function updateDoc() {
         .map((v, i) => button('jump:' + i, esc(v.textContent)))
         .join('') || '<small>尚无小标题</small>';
 }
+function managedEntry(i, action, html, title) {
+  const content = button(action, html, '', 'entry', title);
+  if (!vault) return content;
+  return (
+    '<div class="managed" data-doc="' +
+    i +
+    '">' +
+    content +
+    button('manage:' + i, '', 'Ellipsis', 'docMenu', '文件管理') +
+    '</div>'
+  );
+}
 function list() {
   if (view === 'library' && vault) return fileRows();
   return (
     notes
-      .map((n, i) =>
-        !n.removed &&
-        (view === 'search' || n.type === fileTypes[view]) &&
-        (n.name + textOf(n.body) + n.from).toLowerCase().includes(filter.toLowerCase())
-          ? button(
-              'read:' + i,
-              '<div class="info"><div class="meta">' +
-                n.date +
-                '　' +
-                esc(n.from) +
-                '</div><strong>' +
-                esc(n.name) +
-                '</strong><div class="desc">' +
-                esc(n.desc) +
-                '</div></div>' +
-                I('ArrowUpRight'),
-              '',
-              'entry',
-              n.name,
-            )
-          : '',
-      )
+      .map((n, i) => {
+        if (n.removed || n.transient || (view !== 'search' && n.type !== fileTypes[view]))
+          return '';
+        if (
+          ![n.name, n.file, textOf(n.body), n.from]
+            .join(' ')
+            .toLowerCase()
+            .includes(filter.toLowerCase())
+        )
+          return '';
+        const filename =
+          n.file && baseName(n.file) !== n.name + '.md' ? ' / ' + esc(baseName(n.file)) : '';
+        const info =
+          '<div class="info"><div class="meta">' +
+          esc(n.date) +
+          '　' +
+          esc(n.from) +
+          filename +
+          '</div><strong>' +
+          esc(n.name) +
+          '</strong><div class="desc">' +
+          esc(n.desc) +
+          '</div></div>';
+        return managedEntry(i, 'read:' + i, info, n.name);
+      })
       .join('') || '<p class="sm">没有匹配的笔记。</p>'
   );
 }
@@ -2311,6 +2621,7 @@ function library() {
     button('folder', '导入文件夹', 'FolderOpen') +
     '</div></div>' +
     searchBox() +
+    (vault ? '<div class="storage">' + button('bin', '回收站', 'Trash2') + '</div>' : '') +
     '</div>'
   );
 }
@@ -2377,6 +2688,11 @@ function render() {
 }
 
 function move(v, i) {
+  if (v === 'edit') {
+    const n = notes[i ?? which];
+    if (!n || n.removed) return toast('这篇文档已移走');
+    if (n.day > dateKey()) return toast('还没到这一天');
+  }
   if (view !== v || (i !== undefined && Number(i) !== which)) remember();
   peek = false;
   readEditor();
@@ -2403,37 +2719,9 @@ function move(v, i) {
   render();
   $('.main').scrollTop = 0;
 }
-function md(node) {
-  const kids = () => Array.from(node.childNodes).map(md).join('');
-  if (node.nodeType === 3) return node.data;
-  let k = node.nodeName,
-    a = kids(),
-    nl = String.fromCharCode(10);
-  if (/^H[1-6]$/.test(k)) return '#'.repeat(Number(k[1])) + ' ' + a + nl + nl;
-  if (['STRONG', 'B'].includes(k)) return '**' + a + '**';
-  if (['I', 'EM'].includes(k)) return '*' + a + '*';
-  if (k === 'LI') return '- ' + a + nl;
-  if (k === 'BR') return nl;
-  if (k === 'BLOCKQUOTE')
-    return (
-      a
-        .trim()
-        .split(nl)
-        .map((v) => '> ' + v)
-        .join(nl) +
-      nl +
-      nl
-    );
-  if (k === 'CODE') return String.fromCharCode(96) + a + String.fromCharCode(96);
-  if (k === 'PRE') {
-    let fence = String.fromCharCode(96).repeat(3);
-    return fence + nl + node.innerText + nl + fence + nl + nl;
-  }
-  return a + (['P', 'DIV', 'UL', 'OL'].includes(k) ? nl + nl : '');
-}
 function download() {
   readEditor();
-  const data = (notes[which].day ? '# ' + notes[which].day + '\n\n' : '') + md($('.editor')).trim();
+  const data = docMD(notes[which]);
   if (native) {
     native
       .postMessage({ action: 'export', name: notes[which].name, data })
@@ -2465,6 +2753,7 @@ function autoFormat(e) {
     ['##', 'h2'],
     ['###', 'h3'],
     ['>', 'blockquote'],
+    ['1.', 'insertOrderedList'],
     ['-', 'insertUnorderedList'],
     ['*', 'insertUnorderedList'],
   ]).get(part);
@@ -2515,7 +2804,13 @@ function modelPicker() {
     ]
       .map(
         ([k, v]) =>
-          '<option value="' + k + '" ' + (k === aiProvider ? 'selected' : '') + '>' + v + '</option>',
+          '<option value="' +
+          k +
+          '" ' +
+          (k === aiProvider ? 'selected' : '') +
+          '>' +
+          v +
+          '</option>',
       )
       .join('') +
     '</select>'
@@ -2524,7 +2819,8 @@ function modelPicker() {
 function settings() {
   modal(
     '偏好设置',
-    '<label>默认 AI 服务' +
+    appearanceFields() +
+      '<label>默认 AI 服务' +
       modelPicker() +
       '</label><p>' +
       (native
@@ -2545,7 +2841,9 @@ function advisor(daily) {
     ? [...feed.filter((_, i) => show[i]), ...chosen]
         .map(
           (i) =>
-            notes[i].name + '\n' + textOf(notes[i].body.replace(/<\/(p|li|h2|blockquote)>/gi, '$& ')),
+            notes[i].name +
+            '\n' +
+            textOf(notes[i].body.replace(/<\/(p|li|h2|blockquote)>/gi, '$& ')),
         )
         .join('\n\n')
     : getSelection()?.toString().trim() || $('.editor').innerText;
@@ -2583,7 +2881,12 @@ function advisor(daily) {
     running = true;
     modal(provider + ' 正在整理', '<p>结果会自动打开。可以先关闭窗口继续写作。</p>');
     try {
-      let text = await native.postMessage({ action: 'ai', provider: aiProvider, request, material });
+      let text = await native.postMessage({
+        action: 'ai',
+        provider: aiProvider,
+        request,
+        material,
+      });
       if (!text?.trim()) throw Error('没有收到正文');
       const dest = daily ? '更新日报' : '另存为笔记';
       modal(
@@ -2614,18 +2917,27 @@ function advisor(daily) {
         }
       };
     } catch (e) {
-      modal('未能生成', '<p>' + esc(e.message || e) + '</p>' + button('close', '返回', '', 'primary'));
+      modal(
+        '未能生成',
+        '<p>' + esc(e.message || e) + '</p>' + button('close', '返回', '', 'primary'),
+      );
     } finally {
       running = false;
     }
   };
 }
 function special(a, b) {
+  if (a === 'recap' && vault) {
+    recapAction().catch(fail);
+    return true;
+  }
   if (deskAction(a, b)) return true;
   if (
     vault &&
     [
       'bin',
+      'openBin',
+      'restore',
       'dir',
       'refresh',
       'show',
@@ -2681,21 +2993,27 @@ function special(a, b) {
   }
 
   if (a === 'history') {
+    const rows = notes
+      .map((n, i) => ({ ...n, i }))
+      .filter((n) => n.day && n.day <= dateKey() && !n.removed && !n.transient)
+      .sort((a, b) => b.day.localeCompare(a.day))
+      .map((n) =>
+        managedEntry(
+          n.i,
+          'read:' + n.i,
+          '<span>' +
+            esc(n.day) +
+            '</span><span>' +
+            esc(n.desc.slice(0, 20) || '空白日记') +
+            '</span>',
+          n.day,
+        ),
+      )
+      .join('');
     modal(
       '日记历史',
-      notes
-        .map((n, i) => ({ ...n, i }))
-        .filter((n) => n.day && !n.removed)
-        .sort((a, b) => b.day.localeCompare(a.day))
-        .map((n) =>
-          button(
-            'goto:' + n.day,
-            '<span>' + esc(n.day) + '</span><span>' + esc(n.desc.slice(0, 20) || '空白日记') + '</span>',
-            '',
-            'entry',
-          ),
-        )
-        .join(''),
+      (rows || '<p class="sm">还没有日记，写下内容后会自动保存。</p>') +
+        (vault ? button('bin', '回收站', 'Trash2') : ''),
     );
     return true;
   }
@@ -2712,6 +3030,7 @@ function special(a, b) {
     return true;
   }
   if (a === 'prefs') {
+    if (!saveAppearance()) return true;
     autoArt = $('#autoArt').checked;
     aiProvider = $('#provider').value;
     dialog.close();
@@ -2768,7 +3087,7 @@ document.addEventListener('change', (e) => {
     status = e.target.value;
     render();
   }
-  if (e.target.id === 'cal' && e.target.value) openDay(e.target.value);
+  if (e.target.id === 'cal') openDay(e.target.value);
 });
 document.addEventListener('keydown', (e) => {
   if (!dialog.open && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
@@ -2781,7 +3100,10 @@ function act(action) {
   const [a, b] = action.split(':');
   if (special(a, b)) return;
   if (navitems.some((n) => n[0] === a)) move(a);
-  if (a === 'read') move('edit', b);
+  if (a === 'read') {
+    move('edit', b);
+    if (notes[b]?.day && view === 'edit' && which === +b) focusText();
+  }
   if (a === 'close') dialog.close();
   if (a === 'add') addTask();
 
@@ -2875,7 +3197,9 @@ document.addEventListener('keydown', (e) => {
   if (dialog.open) return;
   if (e.key === 'Escape' && focusMode) act('focus');
   if (e.metaKey || e.ctrlKey) {
-    const a = { k: 'search', n: 'new', s: view === 'edit' ? 'download' : null }[e.key.toLowerCase()];
+    const a = { k: 'search', n: 'new', s: view === 'edit' ? 'download' : null }[
+      e.key.toLowerCase()
+    ];
     if (a) {
       e.preventDefault();
       act(a);
@@ -2899,15 +3223,10 @@ async function loadfiles(e) {
     const t = await f.text(),
       lines = t.split(nl);
     let name = lines[0].startsWith('# ') ? lines.shift().slice(2) : f.name.replace(/\.[^.]+$/, '');
-    const body = lines
-      .map((l) => {
-        let safe = esc(l).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        if (l.startsWith('## ')) return '<h2>' + safe.slice(3) + '</h2>';
-        if (l.startsWith('> ')) return '<blockquote>' + safe.slice(5) + '</blockquote>';
-        return '<p>' + safe + '</p>';
-      })
-      .join('');
+    const body = Markdown.html(lines.join(nl)) || '<p><br></p>';
     notes.push({
+      mdVersion: Markdown.version,
+      originalName: name,
       type: '笔记',
       name,
       raw: t,
@@ -2936,7 +3255,8 @@ if (vault) {
   startVault();
   readIssue();
   setInterval(() => {
-    if (!dialog.open && !pressing && !drawingNow && ['home', 'press'].includes(view)) readIssue(dayPick);
+    if (!dialog.open && !pressing && !drawingNow && ['home', 'press'].includes(view))
+      readIssue(dayPick);
   }, 90000);
 }
 

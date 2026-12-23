@@ -1,4 +1,14 @@
 import AppKit
+import CoreText
+
+func bundledFace(_ file: String) -> CTFontDescriptor? {
+  let url = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+    .appendingPathComponent(file)
+  let faces = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor]
+  return faces?.first
+}
+let titleFace = bundledFace("LXGWNeoZhiSong.ttf")
+let bodyFace = bundledFace("ZhuqueFangsong-Regular.ttf")
 
 let input =
   try JSONSerialization.jsonObject(with: FileHandle.standardInput.readDataToEndOfFile())
@@ -26,13 +36,13 @@ func rect(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ color: NSColor = ink) {
 }
 func text(
   _ s: String, _ x: Int, _ y: Int, _ w: Int, _ h: Int, _ size: CGFloat, _ color: NSColor = ink,
-  _ bold: Bool = false, _ serif: Bool = false
+  _ bold: Bool = false, _ displayFace: Bool = false
 ) {
   let p = NSMutableParagraphStyle()
   p.lineSpacing = size * 0.28
   p.lineBreakMode = .byWordWrapping
-  let font =
-    (serif ? NSFont(name: bold ? "Songti SC Bold" : "Songti SC", size: size) : nil)
+  let face = displayFace ? (bold ? titleFace : bodyFace) : nil
+  let font = face.map { CTFontCreateWithFontDescriptor($0, size, nil) as NSFont }
     ?? NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular)
   (s as NSString).draw(
     with: NSRect(x: x, y: 2030 - y - h, width: w, height: h),
@@ -92,7 +102,7 @@ rect(76, 1010, 1348, 2)
 for (j, key) in ["net", "sport"].enumerated() {
   let x = 78 + j * 698
   text(j == 0 ? "互联网" : "体育新闻", x, 1048, 610, 68, 41, ink, true, true)
-  text(ai[key]!, x, 1130, 630, 240, 27, muted)
+  text(ai[key]!, x, 1130, 630, 240, 27, muted, false, true)
 }
 rect(76, 1395, 1348, 3)
 rect(748, 1050, 1, 306, muted)
@@ -105,7 +115,7 @@ for j in 0..<2 {
     (j == 0 ? "02   工作" : "03   技术") + "    /    " + (date.isEmpty ? "待出稿" : date), x, 1440, 650,
     58, 27, rust, true)
   text(part["title"] as! String, x, 1512, 630, 120, 39, ink, true, true)
-  text(part["blurb"] as! String, x, 1640, 640, 215, 25, muted)
+  text(part["blurb"] as! String, x, 1640, 640, 215, 25, muted, false, true)
 }
 rect(76, 1900, 1348, 2)
 text(

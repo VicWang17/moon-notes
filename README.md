@@ -33,6 +33,22 @@ MoonNotes（中文名「月笺」）是一款 macOS 个人笔记应用。把散�
 2. 需要 Apple 命令行工具提供的 `/usr/bin/python3`。缺少时运行 `xcode-select --install`。打开应用后按 `⌘J` 写日记、`⇧⌘N` 记随笔、`⌘T` 加待办、`⌘K` 搜索。
 3. 首次启动默认本机模式。点左下角同步状态 →「打开数据目录」，可以查看 Markdown 和 `config.json`。要用第二台 Mac，可以[连接自己的 GitHub 私有仓库](docs/SETUP.md#私有同步)。
 
+## 纸间与终端
+
+默认按 Mac 本地时间，07:00 切到亮色「纸间」，19:00 切到暗色「终端」。在偏好设置中可以修改时间或关闭自动切换。手动点侧栏的月亮或太阳，临时选择会保持到下个切换点。
+
+日记只到今天。翻看空白日期时不会创建文件，开始写作后自动保存。随笔列表、日记历史和编辑器都有文件菜单。误删后，可在执行删除的 Mac 上从回收站还原。
+
+## 让月笺写今天的复盘
+
+[按项目开启复盘](docs/SETUP.md#工作总结与每日技术点)后，在日报里点「生成复盘」。Codex 从指定项目的当天对话和 Git 变更中提炼事实，Gemini 写成工作总结和一篇通俗的技术手记。启用归档后，文件名类似 `2026-04-18 · 断网后路线还在，地图怎么白了？.md`。
+
+复盘默认关闭。开启后，筛选过的对话和提交摘要会发送给模型服务。把两篇成稿归档到个人同步区需要单独启用。
+
+## 阅读与编辑
+
+笔记和日报支持 Markdown 表格、编号列表、分隔线、斜体和代码块。编辑器里按住 ⌘ 点击本地文件链接，即可在 Finder 中定位文件。阅读日报时直接点击即可。随笔和日记使用朱雀仿宋，笔记使用霞鹜新致宋。日报的标题用霞鹜新致宋，正文用朱雀仿宋。代码保留等宽字体。
+
 ## 把对话变成笔记
 
 在 Codex 或 Antigravity 中安装[连接工具](docs/SETUP.md#对话整理)后，可以这样试用。
@@ -56,7 +72,9 @@ npm test
 open "build/Moon Notes.app"
 ```
 
-测试使用临时目录、独立的 Git 仓库和模拟 AI，覆盖首次同步、跨副本修改与冲突、草稿确认、日报和原生窗口。重新生成截图可运行 `npx playwright install chromium` 后执行 `npm run screenshots`，已安装 Chrome 时可直接运行 `MOON_CHROME=1 npm run screenshots`。
+首次构建会下载并校验[霞鹜新致宋与朱雀仿宋](docs/Fonts.md)，之后复用本地缓存。
+
+测试使用临时目录、独立的 Git 仓库和模拟 AI，覆盖首次同步、跨副本修改与冲突、草稿确认、日报和原生窗口。重新生成截图可运行 `npx playwright install chromium` 后执行 `npm run screenshots`，已安装 Chrome 时可直接运行 `MOON_CHROME=1 npm run screenshots`。构建完成后使用同一浏览器配置运行 `npm run test:ui`，检查定时换肤、文件还原、日记日期、复盘重试和 Markdown 编辑。
 
 | 路径 | 内容 |
 | --- | --- |
@@ -68,4 +86,4 @@ open "build/Moon Notes.app"
 
 ## 许可
 
-项目使用 [MIT License](LICENSE)。图标来自 [Lucide](https://lucide.dev)，其[许可声明](docs/LICENSE-lucide)随应用分发。第三方 CLI 与模型服务需单独安装和授权。
+项目使用 [MIT License](LICENSE)。图标来自 [Lucide](https://lucide.dev)，其[许可声明](docs/LICENSE-lucide)随应用分发。构建产物包含 [markdown-it 及依赖](docs/LICENSE-markdown)和[两款中文字体及其许可与替换说明](docs/Fonts.md)。第三方 CLI 与模型服务需单独安装和授权。

@@ -45,6 +45,7 @@ const state = {
   notes: [],
   groups: ['未分类', '开发', '阅读', '生活'],
   style: 'w',
+  appearance: { auto: false, day: '07:00', night: '19:00' },
   font: 17,
   show: [],
   aiProvider: 'codex',

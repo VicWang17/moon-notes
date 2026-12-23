@@ -163,7 +163,8 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
     let item = NSMenuItem()
     item.submenu = NSMenu()
     item.submenu?.addItem(
-      withTitle: "关于 MoonNotes · 月笺", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+      withTitle: "关于 MoonNotes · 月笺",
+      action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
       keyEquivalent: "")
     item.submenu?.addItem(.separator())
     menuEntry(item.submenu!, "设置…", ",", "about")
@@ -264,7 +265,7 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
       NSApp.activate(ignoringOtherApps: true)
     }
     let url = Bundle.main.url(forResource: "index", withExtension: "html")!
-    web.loadFileURL(url, allowingReadAccessTo: url)
+    web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
   }
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
   func webView(
@@ -342,6 +343,16 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
           replyHandler(true, nil)
         } catch { replyHandler(nil, "写入失败") }
       }
+    case "revealLink":
+      guard let raw = info["url"], let url = URL(string: raw), url.isFileURL,
+        ["", "localhost"].contains(url.host?.lowercased() ?? ""),
+        !url.path.hasPrefix("//"), fm.fileExists(atPath: url.path)
+      else {
+        replyHandler(nil, "找不到此本地文件")
+        return
+      }
+      NSWorkspace.shared.activateFileViewerSelecting([url])
+      replyHandler(true, nil)
     case "vault":
       guard let raw = info["data"], let path = Bundle.main.path(forResource: "moon", ofType: "py")
       else {
@@ -413,7 +424,7 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
     if !testing { return }
     webView.callAsyncJavaScript(
       """
-        tasks.push({title:'Example',done:false,group:groups[0],star:false,note:'',due:dateKey()});act('journal');document.querySelector('.editor').innerHTML='<p>测试日记</p>';document.querySelector('.editor').dispatchEvent(new Event('input'));act('home');act('taskEdit:0');document.querySelector('#tt').value='编辑测试';document.querySelector('#taskEdit').requestSubmit();act('theme');act('generate');document.querySelector('#material').value='示例新闻';await document.querySelector('#sendAI').onclick();document.querySelector('#accept').click();act('journal');await window.webkit.messageHandlers.moon.postMessage({action:'save',data:JSON.stringify({notes,tasks,report})});return [document.querySelector('.editor').innerText,tasks[0].title,report.text,style]
+        tasks.push({title:'Example',done:false,group:groups[0],star:false,note:'',due:dateKey()});for(const name of ['MoonZhiSong','MoonFangSong']){const faces=await document.fonts.load('18px '+name,'月笺');if(!faces.length)throw Error('Missing '+name);}if(!Markdown.html('|a|b|\\n|---|---|\\n|1|2|').includes('<table>'))throw Error('Invalid table');act('journal');document.querySelector('.editor').innerHTML='<p>测试日记</p>';document.querySelector('.editor').dispatchEvent(new Event('input'));act('home');act('taskEdit:0');document.querySelector('#tt').value='编辑测试';document.querySelector('#taskEdit').requestSubmit();act('theme');act('generate');document.querySelector('#material').value='示例新闻';await document.querySelector('#sendAI').onclick();document.querySelector('#accept').click();act('journal');await window.webkit.messageHandlers.moon.postMessage({action:'save',data:JSON.stringify({notes,tasks,report})});return [document.querySelector('.editor').innerText,tasks[0].title,report.text,style]
       """, arguments: [:], in: nil, in: .page
     ) { r in
       print(r)

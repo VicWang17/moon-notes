@@ -1,0 +1,266 @@
+/* Chinese text only. Latin letters, controls and code retain their native faces. */
+@font-face {
+  font-family: MoonZhiSong;
+  src: url('./LXGWNeoZhiSong.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF01-FF60, U+20000-323AF;
+}
+@font-face {
+  font-family: MoonFangSong;
+  src: url('./ZhuqueFangsong-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF01-FF60, U+20000-323AF;
+}
+body[data-s] {
+  --mono: 'SF Mono', Menlo, 'PingFang SC', monospace;
+  --latin: -apple-system, 'PingFang SC', sans-serif;
+  --reading: MoonFangSong, var(--latin);
+  --h: MoonZhiSong, var(--latin);
+  --serif: var(--h);
+}
+body[data-s='t'] {
+  --latin: var(--mono);
+}
+/* Override the two reading faces within a document, never in the daily or toolbar. */
+.docspace[data-kind='note'] {
+  --reading: var(--h);
+}
+.docspace[data-kind='personal'] {
+  --h: var(--reading);
+}
+.docspace[data-kind='personal'] .dayTitle em {
+  font-family: inherit;
+}
+body[data-s] :is(.editor, .gazette article, .gazette .lead p, .digest p, #readDraft, #draftBody) {
+  font-family: var(--reading);
+}
+body[data-s='w'] .land h1 {
+  font-family: MoonZhiSong, 'New York', Georgia, var(--latin);
+}
+body[data-s='t'] .land h1,
+body[data-s] .land h1 span,
+body[data-s] :is(.digest, .todo) .head h2 {
+  font-family: var(--h);
+}
+body[data-s] :is(.gazette, .editor) :is(h1, h2, h3, h4) {
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+}
+body[data-s] .gazette .mast h1 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+body[data-s] .gazette .full {
+  max-width: 780px;
+  line-height: 1.85;
+}
+body[data-s] .gazette .full :is(h1, h2, h3, h4) {
+  margin: 1.45em 0 0.55em;
+  color: var(--ink);
+}
+.gazette .full h1 {
+  font-size: 1.56em;
+}
+.gazette .full h2 {
+  font-size: 1.32em;
+}
+.gazette .full h3 {
+  font-size: 1.13em;
+}
+body[data-s] .docarea,
+.main .gazette,
+.gazette .full,
+.editor {
+  min-width: 0;
+}
+:is(.full, .editor, #readDraft) {
+  overflow-wrap: anywhere;
+}
+:is(.full, .editor, #readDraft) :is(ul, ol) {
+  margin: 0.65em 0 1em;
+  padding-inline-start: 1.55em;
+}
+:is(.full, .editor, #readDraft) li {
+  padding-left: 0.2em;
+  margin: 0.25em 0;
+}
+:is(.full, .editor, #readDraft) li::marker {
+  color: var(--tone);
+  font-weight: 500;
+}
+:is(.full, .editor, #readDraft) li :is(ul, ol, p) {
+  margin-block: 0.22em;
+}
+:is(.full, .editor, #readDraft) :is(strong, b) {
+  color: var(--ink);
+  font-weight: 600;
+}
+:is(.full, .editor, #readDraft) hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.6em 0 1.1em;
+}
+:is(.full, .editor, #readDraft) hr + p:has(> em:only-child) {
+  font-size: 0.9em;
+  color: var(--sub);
+}
+:is(.full, .editor, #readDraft) a {
+  font: inherit;
+  color: var(--tone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+:is(.full, .editor, #readDraft) a:hover {
+  background: var(--tint);
+}
+:is(.full, .editor, #readDraft) .md-image {
+  color: var(--soft);
+  font-size: 0.92em;
+}
+:is(.full, .editor, #readDraft) code {
+  font: 0.88em/1.6 var(--mono);
+  background: var(--bar);
+  color: var(--tone);
+  border-radius: 4px;
+  padding: 0.12em 0.32em;
+}
+:is(.full, .editor, #readDraft) pre {
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: var(--bar);
+  overflow: auto;
+  white-space: pre;
+}
+:is(.full, .editor, #readDraft) pre code {
+  font: 0.92rem/1.65 var(--mono);
+  padding: 0;
+  background: none;
+  white-space: pre;
+  color: var(--ink);
+}
+:is(.full, #readDraft) blockquote {
+  margin: 1em 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--tone);
+  color: var(--tone);
+}
+.md-scroll {
+  margin: 1.15em 0 1.4em;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.md-scroll table {
+  width: 100%;
+  border-spacing: 0;
+  font: inherit;
+  font-size: 0.93em;
+  line-height: 1.68;
+  color: var(--ink);
+}
+.md-scroll :is(th, td) {
+  text-align: left;
+  padding: 0.72em 0.96em;
+  min-width: 7em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border: 0;
+}
+.md-scroll th {
+  font-weight: 600;
+  color: var(--tone);
+  background: var(--tint);
+}
+.md-scroll td {
+  border-top: 1px solid var(--line);
+}
+.md-scroll :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--line);
+}
+.md-scroll tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--bar) 55%, transparent);
+}
+.md-scroll tr:hover td {
+  background: var(--hover);
+}
+.md-scroll tr > :first-child:nth-last-child(2) {
+  width: 32%;
+}
+[data-s='t'] .editor > .md-scroll:before {
+  display: none;
+}
+
+body[data-s] :is(.editor, .full) {
+  font-size: calc(var(--sz) + 2px);
+  line-height: 1.88;
+  letter-spacing: 0.014em;
+}
+/* Both Chinese faces have a single weight. Give just the prose a small
+   optical adjustment in WebKit without changing line breaks or emphasis. */
+body[data-s] .gazette .full {
+  color: color-mix(in srgb, var(--ink) 70%, var(--sub));
+  -webkit-text-stroke-width: 0.016em;
+}
+.docspace[data-kind='note'] .editor {
+  -webkit-text-stroke-width: 0.013em;
+}
+body[data-s='t'] :is(.gazette .full, .docspace[data-kind='note'] .editor) {
+  -webkit-text-stroke-width: 0.01em;
+}
+:is(.gazette .full, .docspace[data-kind='note'] .editor)
+  :is(h1, h2, h3, h4, h5, h6, strong, b, th, code, pre, small, .techFig, svg),
+:is(.full, .editor) li::marker,
+.editor > *::before {
+  -webkit-text-stroke-width: 0;
+}
+body[data-s] .gazette .full p {
+  line-height: 1.88;
+}
+body[data-s] :is(.editor, .gazette, #readDraft) :is(h1, h2, h3, h4, h5, h6),
+body[data-s] #draftTitle,
+body[data-s] .dayTitle,
+body[data-s] .digest :is(.story, .headline) strong {
+  font-family: var(--h);
+}
+body[data-s] .digest .story strong {
+  font-size: 18px;
+}
+body[data-s] .gazette article > small,
+body[data-s] .gazette button {
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+}
+body[data-s] .gazette .full :is(a, li, p, td, th) {
+  font-family: inherit;
+}
+body[data-s] .editor :is(ul, ol, td, th) {
+  font-family: inherit;
+}
+body[data-s] #readDraft :is(p, li) {
+  font-family: inherit;
+}
+body[data-s] #readDraft :is(p, li),
+body[data-s] #draftBody {
+  font-size: 17px;
+}
+body[data-s] .md-scroll {
+  font-size: 1em;
+  letter-spacing: normal;
+}
+body[data-s] .md-scroll table {
+  font-size: 0.96em;
+}
+body[data-s] :is(.editor, .full, #readDraft) :is(code, pre) {
+  font-family: var(--mono);
+}
+body[data-s] .gazette .full > .techFig {
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+}

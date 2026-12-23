@@ -1227,7 +1227,7 @@ body:not(.focus) .dochead .tools button:hover {
   color: var(--tone);
 }
 body[data-s='w'] .land h1 {
-  font-family: ui-serif, 'New York', 'Songti SC', serif;
+  font-family: 'New York', Georgia, 'PingFang SC', sans-serif;
   font-weight: 650;
 }
 body button:disabled {
@@ -1266,4 +1266,101 @@ body:not(.hasRail) .standin {
   .digest .story {
     padding-block: 22px;
   }
+}
+
+/* Independent actions stay visible without covering the text. */
+.managed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-right: 6px;
+}
+.managed:hover {
+  background: var(--hover);
+  border-radius: 8px;
+}
+body .library .managed .entry,
+dialog .managed .entry {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+}
+.managed .info,
+.managed .info .meta,
+.trashRow div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.managed .docMenu {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px;
+  color: var(--soft);
+}
+.managed .docMenu:hover,
+.managed .docMenu:focus-visible {
+  color: var(--tone);
+  background: var(--bg);
+}
+.managed .docMenu svg {
+  width: 18px;
+  height: 18px;
+}
+.trashRow {
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.trashRow small {
+  display: block;
+  color: var(--soft);
+  margin-top: 4px;
+}
+.trashRow button {
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.datebar button:disabled,
+.datebar button:disabled:hover {
+  opacity: 0.28;
+  cursor: default;
+  background: none;
+  color: inherit;
+}
+
+.appearance {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.appearance .themeTimes {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.appearance .themeTimes label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.appearance input[type='time'] {
+  width: auto;
+  min-width: 88px;
+  flex: 1;
+  padding: 6px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.appearance:not(:has(#autoTheme:checked)) .themeTimes,
+.appearance:not(:has(#autoTheme:checked)) #themeHelp {
+  display: none;
+}
+body[data-s='t'] .appearance input {
+  color-scheme: dark;
 }

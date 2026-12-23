@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.."
 app="build/Moon Notes.app"
 res="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$res"
+bash scripts/font.sh
+rm -f "$res/LXGWWenKai-Regular.ttf" "$res/OFL-WenKai.txt"
+cp build/{LXGWNeoZhiSong,ZhuqueFangsong-Regular}.ttf docs/{IPA-ZhiSong.md,OFL-Zhuque.txt,Fonts.md} "$res/"
 node --check app/app.js
 node scripts/web.cjs
 node scripts/icon.cjs
@@ -19,6 +22,7 @@ cp build/index.html engine/moon.py connect/capture.py "$res/"
 cp mac/Info.plist "$app/Contents/"
 cp LICENSE "$res/LICENSE"
 cp node_modules/lucide/LICENSE "$res/LICENSE-lucide"
+cp docs/LICENSE-markdown "$res/"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 echo "Built $app"

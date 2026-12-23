@@ -95,8 +95,8 @@ sync("a", base, base)
 b = sync("b", empty)
 assert b == base
 assert len(m.scan()["items"]) == 5
-assert (m.PRIVATE / "笔记/每日技术点/2026-12-17.md").exists()
-assert (m.PRIVATE / "笔记/工作总结/2026-12-21 21.23.59.md").exists()
+assert (m.PRIVATE / "笔记/每日技术点/2026-12-17 · 技术手记.md").exists()
+assert (m.PRIVATE / "笔记/工作总结/2026-12-21 · 工作记录.md").exists()
 b["tasks"][0]["done"] = True
 a["tasks"][0]["note"] = "完善备注"
 a["groups"].append("阅读")
@@ -115,13 +115,35 @@ assert len(a3["tasks"]) == 2 and len(sync("b", b4, b4)["tasks"]) == 2
 assert sync("b", empty, a3) == empty
 assert sync("a", a3, a3) == empty
 print("PASS simultaneous title conflict, delete propagation")
-m.dump(m.PRIVATE / "笔记/每日技术点/2026-12-17.md", "保存的本机修改")
+m.dump(m.PRIVATE / "笔记/每日技术点/2026-12-17 · 技术手记.md", "保存的本机修改")
 (m.HOME / "demo/tech/2026-12-17.md").write_text("来源的新版本需要保留")
 sync("a", empty, empty)
 assert len(list((m.PRIVATE / "笔记/每日技术点").glob("*.md"))) == 2
 sync("a", empty, empty)
 assert len(list((m.PRIVATE / "笔记/每日技术点").glob("*.md"))) == 2
 print("PASS source deduplication and preserving manual edits")
+# Deletion from the Mac without a local source should stay deleted.
+sync("b", empty, empty)
+report = "个人同步/笔记/工作总结/2026-12-21 · 工作记录.md"
+m.main(dict(op="trash", file=report))
+sync("b", empty, empty)
+sync("a", empty, empty)
+(m.HOME / "demo/work/20261221-212359-example.md").write_text("# 这是另一版工作总结")
+sync("a", empty, empty)
+assert not list((m.PRIVATE / "笔记/工作总结").glob("*.md"))
+select("b")
+item = m.main(dict(op="trashList"))[0]
+assert item["file"] == report
+m.main(dict(op="restore", **item))
+sync("b", empty, empty)
+sync("a", empty, empty)
+sync("a", empty, empty)
+assert len(list((m.PRIVATE / "笔记/工作总结").glob("*.md"))) == 1
+assert (m.PRIVATE / "笔记/工作总结/2026-12-21 · 这是另一版工作总结.md").exists()
+print(
+    "PASS delete on Mac B, update on A, no resurrection, restore, retitle without duplicates"
+)
+
 m.gh = lambda *args: "false"
 try:
     sync("a", empty, empty)
