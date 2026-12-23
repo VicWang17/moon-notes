@@ -1,4 +1,4 @@
-"""Moon Notes. Local, user-initiated conversation drafts. Only Gemini authors prose."""
+"""MoonNotes. Local, user-initiated conversation drafts. Only Gemini authors prose."""
 
 import datetime as dt
 import fcntl

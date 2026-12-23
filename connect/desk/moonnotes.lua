@@ -1,4 +1,4 @@
--- Moon Notes: only the current main turn extracts facts. Gemini writes the draft.
+-- MoonNotes: only the current main turn extracts facts. Gemini writes the draft.
 local M={}
 local tool=vim.fn.expand('~/Library/Application Support/Moon Notes Open/Tools/capture.py')
 local request=[[Moon Desk 正在采集当前讨论的要点，宿主将独立投递。只输出一个 JSON 对象。不要调用工具、技能、命令或读取其他会话、文件，不要成稿。
@@ -15,7 +15,7 @@ function M.command(H,c,args)
   if not (c.id or c.resume_id) or not vim.tbl_contains(vim.tbl_map(function(m) return m.kind end,c.messages),'answer') then
     return vim.notify('请先完成一轮讨论再沉淀。')
   end
-  if vim.fn.filereadable(tool)~=1 then return vim.notify('请先安装 Moon Notes 对话连接工具。') end
+  if vim.fn.filereadable(tool)~=1 then return vim.notify('请先安装 MoonNotes 对话连接工具。') end
   local origin=({agy='desk-agy',codex='desk-codex'})[s.engine]
   if not origin then return vim.notify('请在 Codex 或 Antigravity 对话中使用。') end
   local label='/save'..(args~='' and ' '..args or '')
@@ -55,12 +55,12 @@ function M.command(H,c,args)
       local sent=pcall(vim.system,{'/usr/bin/python3','-I',tool,origin},
         {stdin=vim.json.encode(card),text=true,timeout=175000},vim.schedule_wrap(function(r)
           local valid,out=pcall(vim.json.decode,r.stdout or '')
-          if not valid or type(out)~='table' then return finish('未收到结果，请检查 Moon Notes 的待确认列表。') end
-          if out.state=='ready' then return finish('Moon Notes · 待确认　'..out.title..'　· Gemini 成稿') end
+          if not valid or type(out)~='table' then return finish('未收到结果，请检查 MoonNotes 的待确认列表。') end
+          if out.state=='ready' then return finish('MoonNotes · 待确认　'..out.title..'　· Gemini 成稿') end
           if out.state=='accepted' then return finish('已采纳过这条笔记　'..out.title) end
-          finish((out.error or '投递失败')..(out.state=='failed' and '，可在 Moon Notes 的待确认中重试。' or ''))
+          finish((out.error or '投递失败')..(out.state=='failed' and '，可在 MoonNotes 的待确认中重试。' or ''))
         end))
-      if not sent then finish('启动 Moon Notes 失败，请检查本机 Python。') end
+      if not sent then finish('启动 MoonNotes 失败，请检查本机 Python。') end
     end
     vim.defer_fn(check,180)
   end

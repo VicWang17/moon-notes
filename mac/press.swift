@@ -40,7 +40,7 @@ func text(
     attributes: [.font: font, .foregroundColor: color, .paragraphStyle: p])
 }
 rect(0, 0, 1500, 2030, paper)
-text("MOON  NOTES     /     DAILY   EDITION", 78, 58, 860, 45, 24, muted, true)
+text("MOONNOTES · 月笺     /     DAILY   EDITION", 78, 58, 860, 45, 24, muted, true)
 text(day.replacingOccurrences(of: "-", with: "  .  "), 1110, 52, 370, 55, 29, ink, true)
 rect(76, 117, 1348, 3)
 text("月  光  日  报", 70, 136, 1120, 205, 118, ink, true, true)

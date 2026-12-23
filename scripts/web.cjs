@@ -89,7 +89,7 @@ const icons = Object.fromEntries(
 );
 const license = read(require.resolve('lucide').split('/dist/')[0] + '/LICENSE');
 const html =
-  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; img-src data:; base-uri &apos;none&apos;; form-action &apos;none&apos;"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moon Notes · 个人笔记</title><style>' +
+  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; img-src data:; base-uri &apos;none&apos;; form-action &apos;none&apos;"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MoonNotes · 月笺</title><style>' +
   read('app/base.css') +
   read('app/v2.css') +
   read('app/v3.css') +

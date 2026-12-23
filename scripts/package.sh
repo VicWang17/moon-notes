@@ -13,4 +13,4 @@ test ! -e "$archive" && test ! -e "$bridge" || { echo 'Package already exists' >
 COPYFILE_DISABLE=1 /usr/bin/zip -X -q -r "$archive" "Moon Notes.app" -x '*/.DS_Store' '*/__pycache__/*'
 (cd .. && git archive --format=zip --prefix=Moon-Notes-Connect/ -o "build/$bridge" HEAD connect LICENSE docs/SETUP.md)
 cd packages
-shasum -a 256 *.zip > SHA256SUMS
+shasum -a 256 "$(basename "$archive")" "$(basename "$bridge")" > SHA256SUMS

@@ -16,7 +16,7 @@ def patch(root):
     extension = (Path(__file__).resolve().parent / "desk/moonnotes.lua").read_bytes()
     if "require('moonnotes').command" in ui:
         if plugin.is_file() and plugin.read_bytes() == extension:
-            print("Moon Notes 已安装")
+            print("MoonNotes 已安装")
             return
         raise ValueError("发现其他版本的 /save，保留原配置")
     if plugin.exists():
@@ -30,12 +30,12 @@ def patch(root):
     ui = change(
         ui,
         "local commands={",
-        "local commands={\n  {'save','沉淀当前讨论到 Moon Notes · Gemini 成稿'},",
+        "local commands={\n  {'save','沉淀当前讨论到 MoonNotes · Gemini 成稿'},",
     )
     ui = change(
         ui,
         "    {'跨引擎接力",
-        "    {'沉淀到 Moon Notes','/save [主题] 或 沉淀一下'},\n    {'跨引擎接力",
+        "    {'沉淀到 MoonNotes','/save [主题] 或 沉淀一下'},\n    {'跨引擎接力",
     )
     ui = change(
         ui,
@@ -78,7 +78,7 @@ def patch(root):
         if plugin.is_file() and plugin.read_bytes() == extension:
             plugin.unlink()
         raise
-    print("已接入 Moon Notes。请在 Moon Desk 运行 /restart。")
+    print("已接入 MoonNotes。请在 Moon Desk 运行 /restart。")
 
 
 if __name__ == "__main__":

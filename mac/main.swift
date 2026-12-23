@@ -163,15 +163,15 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
     let item = NSMenuItem()
     item.submenu = NSMenu()
     item.submenu?.addItem(
-      withTitle: "关于 Moon Notes", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+      withTitle: "关于 MoonNotes · 月笺", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
       keyEquivalent: "")
     item.submenu?.addItem(.separator())
     menuEntry(item.submenu!, "设置…", ",", "about")
     item.submenu?.addItem(.separator())
     item.submenu?.addItem(
-      withTitle: "隐藏 Moon Notes", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+      withTitle: "隐藏 MoonNotes", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     item.submenu?.addItem(
-      withTitle: "退出 Moon Notes", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
+      withTitle: "退出 MoonNotes", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
     )
     menu.addItem(item)
     let file = section("文件", in: menu)
@@ -237,7 +237,7 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
       contentRect: web.frame,
       styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
       backing: .buffered, defer: false)
-    window.title = "Moon Notes"
+    window.title = "MoonNotes · 月笺"
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.titlebarSeparatorStyle = .none
@@ -311,7 +311,7 @@ final class Host: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDel
       }
       let title = info["title"] ?? "今天"
       caption.stringValue = title
-      window.title = title + " — Moon Notes"
+      window.title = title + " — MoonNotes · 月笺"
       commands["back"]?.isEnabled = info["back"] == "1"
       commands["forward"]?.isEnabled = info["forward"] == "1"
       wide = info["rail"] == "1"

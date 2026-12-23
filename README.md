@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/Moon.svg" width="94" alt="Moon Notes">
-  <h1>Moon Notes</h1>
+  <img src="assets/Moon.svg" width="94" alt="MoonNotes">
+  <h1>MoonNotes · 月笺</h1>
   <p>打开 Mac 看今天的日报，按 ⌘J 写下今天。</p>
   <p>本地 Markdown · 日记与待办 · GitHub 私有同步 · AI 对话整理</p>
   <p><a href="https://github.com/VicWang17/moon-notes/releases/latest">下载 macOS 版</a> · <a href="docs/SETUP.md">配置指南</a> · <a href="#从源码构建">从源码构建</a> · <a href="LICENSE">MIT</a></p>
@@ -8,12 +8,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/night.png">
-  <img alt="Moon Notes 首页，左侧为笔记目录，右侧是月光日报和今日待办" src="docs/images/today.png" width="100%">
+  <img alt="MoonNotes 首页，左侧为笔记目录，右侧是月光日报和今日待办" src="docs/images/today.png" width="100%">
 </picture>
 
 [纸间 · 浅色](docs/images/today.png)　/　[终端 · 深色](docs/images/night.png)
 
-Moon Notes 是一个面向 macOS 的个人笔记应用。把散落在文件夹里的技术笔记、今天的事和一段值得记住的对话放在同一处。日记、随笔和笔记保留为 Markdown 文件，在 Finder 里也能打开。**写作和阅读无需账号。** 同步、模型调用和定时编排都可按需启用。
+MoonNotes（中文名「月笺」）是一款 macOS 个人笔记应用。把散落在文件夹里的技术笔记、今天的事和一段值得记住的对话放在同一处。日记、随笔和笔记保留为 Markdown 文件，在 Finder 里也能打开。**写作和阅读无需账号。** 同步、模型调用和定时编排都可按需启用。
 
 > 截图使用[演示脚本](scripts/screenshots.cjs)生成。所有稿件、笔记、待办、日期和 AI 草稿均为虚构示例。截图展示应用前端，桌面版顶部使用 macOS 原生工具栏。
 

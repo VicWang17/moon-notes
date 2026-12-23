@@ -1,4 +1,4 @@
 interface:
-  display_name: "Moon Notes · 沉淀一下"
+  display_name: "月笺 · 沉淀一下"
   short_description: "提取当前对话的事实，由 Gemini 写成易读的中文知识笔记并送到待确认"
   default_prompt: "请用 $moon-notes 把刚才的讨论沉淀一下。"

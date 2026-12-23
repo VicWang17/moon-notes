@@ -3,10 +3,10 @@
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>MoonNotes</string>
 <key>CFBundleIdentifier</key><string>org.moonnotes.open</string>
-<key>CFBundleName</key><string>Moon Notes</string>
-<key>CFBundleDisplayName</key><string>Moon Notes</string>
-<key>CFBundleShortVersionString</key><string>0.5.0</string>
-<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleName</key><string>MoonNotes</string>
+<key>CFBundleDisplayName</key><string>MoonNotes · 月笺</string>
+<key>CFBundleShortVersionString</key><string>0.5.1</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>

@@ -1520,7 +1520,7 @@ async function fileAction(a, b) {
       '移到本机回收站？',
       '<p>' +
         esc(key) +
-        '</p><p>同步区的删除会同步到其他设备。本机仍可在 Moon Notes 的回收站目录找回。</p><div class="row">' +
+        '</p><p>同步区的删除会同步到其他设备。本机仍可在 MoonNotes 的回收站目录找回。</p><div class="row">' +
         button('close', '取消') +
         '<button id="doTrash" class="danger">确认移走</button></div>',
     );
@@ -1711,7 +1711,7 @@ function paperView() {
     dateKey() +
     '">' +
     button('archive', '往期', 'History') +
-    '</div></div><div class="mast"><span class="mono">MOON NOTES　/　' +
+    '</div></div><div class="mast"><span class="mono">MOONNOTES · 月笺　/　' +
     o.day +
     '</span><h1>月 光 日 报</h1><span class="mono">本 机 版　/　DAILY</span></div><div class="row between pressbar"><div class="tabs">' +
     ['本期', '新闻', '工作', '技术']
