@@ -1,0 +1,176 @@
+.draftBanner {
+  display: flex;
+  gap: 12px;
+  padding: 12px 15px;
+  background: var(--tint);
+  color: var(--tone);
+  width: 100%;
+  margin: 16px 0 0;
+  border-radius: 11px;
+}
+.draftBanner span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: var(--ink);
+}
+.draftBanner small {
+  color: inherit;
+}
+.draftPage {
+  max-width: 920px;
+}
+.draftPage .head h2 {
+  font:
+    620 24px -apple-system,
+    'PingFang SC',
+    sans-serif;
+}
+.queue {
+  margin-top: 22px;
+}
+.draftRow {
+  width: 100%;
+  text-align: left;
+  gap: 17px;
+  padding: 18px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 5px;
+}
+.draftRow > svg:first-child {
+  color: var(--tone);
+  width: 22px;
+  height: 22px;
+}
+.draftRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.draftRow strong,
+.draftRow p {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.draftRow strong {
+  font-weight: 590;
+  font-size: 17px;
+  margin: 6px 0;
+}
+.draftRow em {
+  color: var(--tone);
+  background: var(--tint);
+  padding: 4px 9px;
+  font-size: 12px;
+  font-style: normal;
+  border-radius: 8px;
+}
+.draftRow p,
+.noDrafts p {
+  font-size: 13px;
+  color: var(--sub);
+}
+.noDrafts {
+  text-align: center;
+  padding: 13vh 0;
+}
+.noDrafts svg {
+  width: 34px;
+  height: 34px;
+  color: var(--tone);
+}
+.noDrafts h3 {
+  margin: 18px 0 8px;
+}
+.noDrafts p {
+  margin: 4px 0;
+}
+dialog:has(.reviewNote) {
+  width: min(750px, 95vw);
+}
+.reviewNote details {
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+.reviewNote pre {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 13px/1.6 inherit;
+}
+.reviewNote #draftTitle {
+  font-weight: 600;
+  font-size: 17px;
+  margin-top: 15px;
+}
+.reviewNote #draftBody {
+  height: min(40vh, 395px);
+  line-height: 1.8;
+  font-size: 15px;
+}
+.reviewBar {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.reviewBar i {
+  flex: 1;
+}
+.reviewBar button {
+  font-size: 13px;
+}
+.draftToggle {
+  float: right;
+  margin-top: -3px;
+}
+.draftToggle button {
+  font-size: 13px;
+  background: var(--tint);
+  color: var(--tone);
+  padding: 4px 12px;
+}
+.reviewNote [hidden] {
+  display: none !important;
+}
+#readDraft {
+  clear: both;
+  padding: 8px 13px 4px 1px;
+  margin-top: 18px;
+  max-height: min(49vh, 480px);
+  overflow: auto;
+  user-select: text;
+  cursor: text;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+#readDraft h2 {
+  font:
+    600 16px/1.5 -apple-system,
+    'PingFang SC',
+    sans-serif;
+  margin: 21px 0 6px;
+}
+#readDraft h2:first-child {
+  font-size: 22px;
+  margin-top: 12px;
+}
+#readDraft p,
+#readDraft li {
+  font:
+    15px/1.8 -apple-system,
+    'PingFang SC',
+    sans-serif;
+  letter-spacing: 0.02em;
+  margin: 7px 0 12px;
+  color: var(--ink);
+}
+#draftConfirm {
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 9px;
+  margin-top: 8px;
+}

@@ -1,0 +1,470 @@
+body {
+  --wid: 1090px !important;
+}
+.bar,
+[data-s='t'] .bar {
+  margin: auto;
+  padding: 0;
+  height: 72px;
+  max-width: var(--wid);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.8px;
+  padding: 0;
+}
+.brand:hover {
+  background: none;
+}
+.brand svg {
+  color: var(--tone);
+}
+.navs,
+[data-s='t'] .navs {
+  flex-direction: row;
+  gap: 14px;
+}
+.navs button {
+  padding: 5px 6px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.navs .sel {
+  color: var(--ink);
+  box-shadow: 0 2px var(--tone);
+  border-radius: 0;
+}
+.wave {
+  width: 36%;
+  position: absolute;
+  right: 0;
+}
+.wave svg {
+  width: 100%;
+}
+.paperHero h1 i {
+  font-style: normal;
+}
+.paperHero h1 span {
+  letter-spacing: 0;
+}
+.paperHero h1 {
+  font-size: clamp(34px, 4vw, 60px);
+}
+[data-s='t'] .paperHero h1 {
+  font: 600 clamp(34px, 4vw, 60px) / 1.2 var(--mono);
+  letter-spacing: -2px;
+}
+[data-s='t'] .paperHero h1 span {
+  font: 14px var(--mono);
+  color: var(--soft);
+}
+[data-s='t'] .cursor {
+  height: 0.8em;
+}
+.columns,
+[data-s='w'] .columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+  margin-top: 0;
+  padding-top: 22px;
+  gap: clamp(30px, 4vw, 65px);
+  border-top: 1px solid var(--ink);
+}
+.columns .head,
+[data-s='t'] .columns .head {
+  height: 42px;
+  border: 0;
+  padding: 0;
+  margin-bottom: 7px;
+}
+.head h2 small {
+  font:
+    12px -apple-system,
+    'PingFang SC';
+  margin-left: 3px;
+}
+.todo,
+[data-s='w'] .todo,
+[data-s='t'] .todo {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(22px, 3vw, 43px);
+  margin: 0;
+}
+[data-s='t'] .columns .head h2 {
+  font-size: 18px;
+}
+[data-s='t'] .num {
+  font: 14px var(--mono);
+  padding-top: 2px;
+}
+[data-s='t'] .entry .info {
+  display: block;
+}
+[data-s='t'] .entry strong {
+  margin: 6px 0;
+  font-size: 17px;
+}
+[data-s='t'] .entry .desc {
+  white-space: normal;
+  display: -webkit-box;
+}
+[data-s='t'] .entry {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  padding: 18px 0;
+}
+.ai {
+  font-size: 12px;
+  color: var(--tone) !important;
+}
+.tabs {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin: 0 -2px 10px;
+}
+.tabs button {
+  padding: 4px 9px;
+  color: var(--soft);
+  font-size: 12px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tabs .picked {
+  background: var(--tint);
+  color: var(--tone);
+  font-weight: 600;
+}
+.filters {
+  margin: 7px 0;
+}
+.filters select {
+  font-size: 12px;
+  background: transparent;
+  color: var(--soft);
+  border: 0;
+  padding: 3px 0;
+  margin-left: -4px;
+}
+.item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.item input {
+  margin: 2px 0 0;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--tone);
+  cursor: pointer;
+}
+.tasktitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 0;
+  gap: 4px;
+  font-size: 14px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.tasktitle:hover {
+  background: none;
+}
+.tasktitle small {
+  font-size: 11px;
+}
+.item.done span {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+.item button:last-child {
+  color: var(--soft);
+  padding: 5px;
+}
+.item .star svg {
+  fill: var(--tone);
+  color: var(--tone);
+}
+.item svg {
+  width: 15px;
+  height: 15px;
+}
+.danger,
+.late {
+  color: #d06944 !important;
+}
+.todo .add {
+  border-top: 1px solid var(--line);
+}
+.empty {
+  padding: 20px 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.pair label {
+  min-width: 0;
+  margin-bottom: 0;
+}
+dialog input[type='text'],
+dialog select,
+dialog textarea,
+dialog input[type='date'] {
+  display: block;
+  font-size: 14px;
+  padding: 9px 10px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--bar);
+  font-family: inherit;
+  border-radius: var(--edge);
+  width: 100%;
+  margin: 6px 0;
+}
+dialog textarea {
+  resize: vertical;
+}
+dialog .group {
+  margin: 8px 0;
+}
+.answer,
+.report p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.answer {
+  max-height: 50vh;
+  overflow: auto;
+  margin: 0 0 18px;
+}
+.report {
+  padding: 14px 0 22px;
+  border-top: 1px solid var(--line);
+}
+.report p {
+  margin-top: 6px;
+  line-height: 1.9;
+}
+.docarea {
+  max-width: 850px;
+}
+.dochead {
+  margin-bottom: 22px;
+}
+.datebar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.datebar button {
+  padding: 6px;
+}
+.datebar input {
+  font-size: 13px;
+  cursor: pointer;
+}
+.dayTitle {
+  font: 600 29px/1.5 var(--h);
+  margin: 24px 0;
+}
+.editor:has(> p:only-child > br:only-child) p:before {
+  content: '写下此刻的想法…';
+  color: var(--soft);
+  position: absolute;
+  pointer-events: none;
+}
+.editor [contenteditable='false'] {
+  user-select: none;
+}
+#save {
+  color: var(--soft);
+}
+.tools button[data-a='assist'] {
+  color: var(--tone);
+}
+.tools {
+  gap: 3px;
+}
+.editor {
+  min-height: 40vh;
+}
+.focus .dochead {
+  position: static;
+}
+.window {
+  min-height: 100vh;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+dialog .entry {
+  overflow-wrap: anywhere;
+}
+dialog .navs {
+  justify-content: center;
+  margin: 30px 0;
+}
+.paperHero {
+  min-height: 145px;
+}
+@media (max-width: 960px) {
+  .brand span,
+  .theme svg {
+    display: none;
+  }
+  .navs,
+  [data-s='w'] .navs,
+  [data-s='t'] .navs {
+    gap: 5px;
+  }
+  .columns,
+  [data-s='w'] .columns {
+    gap: 25px;
+    grid-template-columns: 1.1fr minmax(296px, 1fr);
+  }
+  .todo,
+  [data-s='w'] .todo,
+  [data-s='t'] .todo {
+    padding-left: 20px;
+  }
+  .paperHero {
+    min-height: 120px;
+  }
+}
+@media (max-width: 730px) {
+  .columns,
+  [data-s='w'] .columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .todo,
+  [data-s='w'] .todo,
+  [data-s='t'] .todo {
+    border: 0;
+    padding: 0;
+  }
+  .mobile {
+    display: flex;
+    justify-content: space-around;
+  }
+  .bar .navs {
+    display: none;
+  }
+  .brand span {
+    display: inline;
+  }
+  .bar,
+  [data-s='t'] .bar,
+  [data-s='w'] .bar {
+    height: 54px;
+    padding: 0 14px;
+  }
+  .paperTop {
+    padding: 0;
+  }
+  .dochead {
+    gap: 12px;
+  }
+  .paperHero h1 {
+    font-size: 29px;
+  }
+  .tools button {
+    padding: 5px;
+  }
+  .paperHero {
+    min-height: 100px;
+  }
+  .mobile .sel {
+    color: var(--tone);
+  }
+}
+@media (max-width: 480px) {
+  .brand span {
+    display: none;
+  }
+  .tasktitle {
+    font-size: 15px;
+  }
+  .tabs button {
+    padding: 7px;
+  }
+  .docarea {
+    padding: 18px;
+  }
+  .tool {
+    gap: 1px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .paperHero h1 {
+    font-size: 26px;
+  }
+  .editor h1 {
+    font-size: 22px;
+  }
+}
+[data-s='t'] .bar .brand {
+  margin: 0;
+  font-size: 18px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.bar .btns {
+  justify-self: end;
+}
+.bar .brand {
+  justify-self: start;
+}
+.brand {
+  min-width: 0;
+}
+.wave {
+  top: 24px;
+}
+.navs button {
+  padding: 5px 6px !important;
+}
+.swt {
+  display: none;
+}
+@media (max-width: 960px) {
+  .bar {
+    display: flex;
+  }
+}
+@media (max-width: 730px) {
+  .paperTop .bar .navs {
+    display: none;
+  }
+}
+dialog {
+  max-height: 85vh;
+  overflow: auto;
+}
+dialog label {
+  overflow-wrap: anywhere;
+}
+.editor:empty:after {
+  content: '开始写作…';
+  color: var(--soft);
+}
+.editor p:has(> br:only-child) {
+  min-height: 1.9em;
+}

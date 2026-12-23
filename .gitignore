@@ -1,0 +1,16 @@
+.DS_Store
+*.py[cod]
+__pycache__/
+*.app/
+*.zip
+*.log
+*.plist.local
+config.json
+library.json
+.env*
+*.local
+build/
+node_modules/
+.venv/
+
+.ruff_cache/

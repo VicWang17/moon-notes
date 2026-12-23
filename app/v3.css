@@ -1,0 +1,402 @@
+.fileView {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  max-width: 1180px;
+  margin: 22px auto;
+  padding: 0 25px;
+  gap: 35px;
+}
+.flist {
+  min-width: 0;
+}
+.flist h2 {
+  overflow-wrap: anywhere;
+}
+.flist .head {
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+}
+.tree {
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+}
+.tree > button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 9px;
+  gap: 9px;
+}
+.tree > button span,
+.fn div,
+.fn b,
+.fn small {
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  display: block;
+}
+.tree .sel {
+  background: var(--tint);
+  color: var(--tone);
+}
+.tree hr,
+.gazette hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 17px 0;
+}
+.frow {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  gap: 5px;
+  align-items: center;
+  padding: 8px 0;
+}
+.fn {
+  justify-content: start;
+  text-align: left;
+  flex: 1;
+  gap: 14px;
+}
+.fn b {
+  font-size: 15px;
+  font-weight: 500;
+}
+.fn small {
+  margin-top: 5px;
+}
+.storage {
+  margin: 20px 0;
+}
+.paper button,
+.gazette button {
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+}
+.paper h2,
+.gazette h1,
+.paper strong,
+.gazette h2,
+.gazette h3 {
+  font-family: var(--h);
+  font-weight: 700;
+}
+.paper .head h2 {
+  font-size: 24px;
+  letter-spacing: 3px;
+}
+.paper .headline {
+  border-top: 3px double var(--ink);
+}
+.paper :is(.headline, .duo) button {
+  text-align: left;
+  white-space: normal;
+  padding: 12px 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.paper :is(.headline, .duo) button:hover {
+  background: none;
+}
+.paper strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.paper p {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.paper .headline strong {
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.42;
+}
+.paper :is(.headline, .duo) small,
+.gazette article small {
+  color: var(--tone);
+  font-size: 12px;
+}
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--line);
+  gap: 18px;
+}
+.duo > :nth-child(2) {
+  border-left: 1px solid var(--line);
+  padding-left: 18px !important;
+}
+.pressfoot {
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 7px 0;
+}
+.pressfoot button {
+  font-size: 12px;
+  padding: 6px;
+}
+.pressbar {
+  flex-wrap: wrap;
+}
+.pressbar .tabs {
+  margin: 0;
+}
+.mast {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  border-top: 1px solid var(--ink);
+  border-bottom: 4px double var(--ink);
+  margin: 20px 0 10px;
+  padding: 14px 0;
+}
+.mast h1 {
+  font-size: clamp(32px, 4vw, 57px);
+  line-height: 1.3;
+}
+.lead {
+  text-align: center;
+  padding: 25px 6%;
+}
+.lead h1 {
+  font-size: clamp(29px, 3.2vw, 49px);
+  line-height: 1.38;
+  margin: 0 0 14px;
+}
+.lead p {
+  font-size: 17px;
+  line-height: 1.9;
+}
+.gazette article {
+  padding: 21px 0;
+  font-size: 16px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+.gazette article h3,
+.gazette article h2 {
+  color: var(--ink);
+  margin: 4px 0 9px;
+  font-size: 22px;
+}
+.brief {
+  border-bottom: 1px solid var(--line);
+}
+.brief button {
+  color: var(--tone);
+  padding-left: 0;
+}
+.full {
+  max-width: 800px;
+  margin: auto;
+}
+.full p {
+  margin: 12px 0;
+}
+.full h3 {
+  margin-top: 26px !important;
+}
+.gazette a {
+  font-size: 13px;
+  color: var(--tone);
+}
+dialog.poster {
+  width: min(745px, 96vw);
+}
+.paperSlot {
+  min-width: 0;
+}
+.paperSlot p,
+.paperSlot strong {
+  overflow-wrap: anywhere;
+}
+.paperSlot .duo p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.editor {
+  white-space: normal;
+}
+.bar .sync {
+  font-size: 11px;
+  max-width: 113px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1000px) {
+  .bar .sync span {
+    display: none;
+  }
+  .fileView {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 15px;
+  }
+  .mast .mono {
+    font-size: 10px;
+  }
+}
+@media (max-width: 730px) {
+  .fileView {
+    grid-template-columns: 1fr;
+  }
+  .tree {
+    border: 0;
+    max-height: 240px;
+    overflow: auto;
+  }
+  .mast span:last-child {
+    display: none;
+  }
+  .mast {
+    flex-wrap: wrap;
+  }
+  .duo {
+    grid-template-columns: 1fr;
+  }
+  .duo > :nth-child(2) {
+    padding-left: 0 !important;
+    border: 0;
+  }
+  .bar .sync {
+    display: none;
+  }
+}
+
+.lead small {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--tone);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+.gazette .techFig {
+  margin: 22px 0 26px;
+  max-width: 100%;
+}
+.techFig > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 7px;
+}
+.techFig img,
+dialog.techZoom img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1120/656;
+}
+.techFig figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+.techFig figcaption button {
+  font-size: 12px;
+  color: var(--tone);
+}
+dialog.techZoom {
+  width: min(1175px, 96vw, calc(155vh - 180px));
+  max-height: 96vh;
+  overflow: auto;
+}
+dialog.techZoom .row {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+[data-s='t'] .techFig img,
+[data-s='t'] dialog.techZoom img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.15);
+}
+.leadFlow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 0 0;
+  color: var(--tone);
+}
+.leadFlow > div {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 15px 9px;
+  flex: 1;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
+}
+.leadFlow b {
+  font:
+    600 13px Menlo,
+    monospace;
+}
+.leadFlow span {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+}
+.leadFlow svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.newsMore {
+  text-align: right;
+  padding-top: 7px;
+}
+.newsMore button {
+  color: var(--tone);
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  .leadFlow {
+    gap: 5px;
+  }
+  .leadFlow > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .leadFlow span {
+    font-size: 14px;
+  }
+}
+.excerpt {
+  max-height: 48vh;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+  font:
+    14px/1.85 -apple-system,
+    'PingFang SC',
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+  margin-bottom: 17px;
+}
+.techFig figcaption {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.techFig figcaption span:last-child {
+  margin-left: auto;
+}
+dialog.techZoom .row {
+  flex-wrap: wrap;
+}

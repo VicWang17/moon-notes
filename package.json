@@ -1,0 +1,18 @@
+{
+  "name": "moon-notes-macos",
+  "version": "0.5.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "web": "node scripts/web.cjs",
+    "test": "bash scripts/test.sh",
+    "screenshots": "npm run web && node scripts/screenshots.cjs"
+  },
+  "devDependencies": {
+    "lucide": "1.8.0",
+    "playwright": "1.62.1",
+    "prettier": "3.6.2",
+    "sharp": "0.34.5"
+  }
+}
