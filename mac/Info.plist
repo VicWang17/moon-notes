@@ -5,8 +5,8 @@
 <key>CFBundleIdentifier</key><string>org.moonnotes.open</string>
 <key>CFBundleName</key><string>MoonNotes</string>
 <key>CFBundleDisplayName</key><string>MoonNotes · 月笺</string>
-<key>CFBundleShortVersionString</key><string>0.6.2</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>0.6.3</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>

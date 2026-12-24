@@ -77,6 +77,23 @@ const { chromium } = require('playwright'),
     await page.goto('file://' + path.resolve('build/Moon Notes.app/Contents/Resources/index.html'));
     await page.waitForSelector('.headline');
     const click = async (sel) => page.locator(sel).first().click();
+    state = { phase: 'writing', trigger: 'scheduled', scheduledAt: '21:10' };
+    await page.evaluate(() => refreshRecap());
+    assert.match(await page.locator('.recapState').first().innerText(), /定时复盘.*Gemini/);
+    state = {
+      phase: 'ready',
+      trigger: 'scheduled',
+      time: '18:57',
+      available: true,
+      reused: true,
+      checkedAt: '04-18 21:11',
+    };
+    await page.evaluate(() => refreshRecap());
+    assert.match(
+      await page.locator('.recapState').first().innerText(),
+      /21:11 已检查，材料无变化，沿用 18:57/,
+    );
+    assert.equal(calls, 0);
     await click('[data-a=morePaper]');
     await click('dialog [data-a=recap]');
     await page.waitForFunction(() => edition.review.phase === 'failed' && !manualReview);

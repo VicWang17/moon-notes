@@ -2,6 +2,15 @@
 # Run from a clean checkout after npm run build and npm test.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ -n "$(git ls-files -- personal)" ]]; then
+  echo "Refusing to package tracked personal files" >&2
+  exit 1
+fi
+bundle="build/Moon Notes.app/Contents/Info.plist"
+[[ "$(plutil -extract CFBundleIdentifier raw "$bundle")" == "org.moonnotes.open" ]] || {
+  echo "Expected the public build" >&2
+  exit 1
+}
 codesign --verify --deep --strict "build/Moon Notes.app"
 version=$(plutil -extract CFBundleShortVersionString raw mac/Info.plist)
 arch=$(uname -m)

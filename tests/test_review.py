@@ -183,8 +183,14 @@ with (
     patch.object(m, "analyze_review", analyze),
     patch.object(m, "compose_review", author),
 ):
-    assert m.run_review(day)["phase"] == "ready"
-    assert m.run_review(day)["phase"] == "ready"
+    first = m.run_review(day)
+    assert (
+        first["phase"] == "ready"
+        and not first["reused"]
+        and first["trigger"] == "scheduled"
+    )
+    second = m.run_review(day)
+    assert second["reused"] and second["checkedAt"] and second["time"] == first["time"]
     assert calls == ["analysis", "writing"]
     old = m.review_file(day)
     assert [x["body"] for x in m.issue({"day": day})["sections"][1:]] == old["parts"]
@@ -233,3 +239,65 @@ for bad in [
 print(
     "PASS Codex → Gemini, same input reuse, errors preserve both reports, retry, edits, double-run lock and publication guards"
 )
+
+sample = """# 完成离线地图测试
+
+已完成 12 条路线的离线验证，缓存命中率为 98.5%。今日无 Git 提交。
+<<<TECH>>>
+# 地图怎么突然白了？
+
+你试过把手机切到飞行模式吗？路线还在，背景却会变白，因为底图要联网下载。"""
+with patch.object(m, "review_gemini", return_value=sample) as writer:
+    work, tech = m.compose_review(day, {"work": "样例", "tech": "地图"}, {"Git": 0})
+    prompt = writer.call_args.args[0]
+    for term in ("稍正式的书面语", "阿拉伯数字", "同事之间聊天", "原有精度"):
+        assert term in prompt
+    assert "12 条" in work and "98.5%" in work and "底图" in tech
+print("PASS different editorial styles, Arabic digits, timestamps and cache reuse")
+
+from recap_due import due
+from datetime import timedelta
+
+slot = start.replace(hour=21, minute=10)
+slot = slot - timedelta(days=slot.weekday())
+file = m.review_paths(slot.date().isoformat())[1]
+file.unlink(missing_ok=True)
+assert due(slot, m.BASE)
+assert not due(slot - timedelta(minutes=1), m.BASE)
+assert not due(slot + timedelta(days=5), m.BASE)
+assert due(slot.replace(hour=10), m.BASE, 10, 0)
+for phase in ("analysis", "writing", "archive", "ready", "failed"):
+    m.atomic_json(file, dict(started=slot.timestamp(), phase=phase))
+    assert not due(slot + timedelta(minutes=5), m.BASE)
+print("PASS scheduled checks, custom slot, weekend and duplicate prevention")
+
+numbered = sample.replace(
+    "已完成 12 条路线的离线验证，缓存命中率为 98.5%。",
+    "1. **验证离线路线**。12 条路线都能打开。\n\n2. **检查地图缓存**。命中率为 98.5%。",
+)
+with patch.dict(m.CONFIG, numberedWorkSummary=True):
+    with patch.object(m, "review_gemini", return_value=numbered) as writer:
+        work, tech = m.compose_review(day, {}, {"Git": 0})
+        assert "发版说明" in writer.call_args.args[0]
+        assert "2. **检查地图缓存**" in work and "今日无 Git 提交。" in work
+        assert tech.strip() == sample.split("<<<TECH>>>")[1].strip()
+    for invalid in (
+        sample,
+        numbered.replace("2. **", "3. **"),
+        numbered.replace("1. **", "1. "),
+        numbered.replace("今日无", "\n今日无"),
+        numbered.replace("你试过", "1. 你试过"),
+        numbered.replace("今日无", "".join(
+            f"\n{i}. **检查路线**。测试正常。" for i in range(3, 7)
+        ) + "今日无"),
+    ):
+        with patch.object(m, "review_gemini", return_value=invalid):
+            try:
+                m.compose_review(day, {}, {"Git": 0})
+            except m.ReviewError:
+                pass
+            else:
+                raise AssertionError("invalid list accepted")
+assert not m.CONFIG["numberedWorkSummary"]
+m.check_review_body("0.41 秒后地图已显示。", False)
+print("PASS opt-in numbered work, consecutive items, no lists in technical notes")

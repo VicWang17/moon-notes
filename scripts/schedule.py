@@ -36,6 +36,18 @@ if not opts.remove:
         StartCalendarInterval=plan,
         ProcessType="Background",
     )
+    if opts.job == "recap":
+        guard = engine.with_name("recap_due.py")
+        if not guard.is_file():
+            arg.error("当前安装包缺少复盘检查程序，请先更新应用")
+        config["ProgramArguments"] = [
+            "/usr/bin/python3",
+            "-I",
+            str(guard),
+            "--recap",
+            opts.time,
+        ]
+        config.update(StartInterval=300, RunAtLoad=True)
 if path.exists():
     if path.is_symlink() or plistlib.loads(path.read_bytes()).get("Label") != label:
         raise SystemExit("检测到其他配置，已保留原文件。")

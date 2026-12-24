@@ -18,7 +18,7 @@ compile() {
 compile mac/main.swift "$app/Contents/MacOS/MoonNotes"
 compile mac/checksvg.swift "$res/checksvg"
 compile mac/press.swift "$res/press"
-cp build/index.html engine/moon.py connect/capture.py "$res/"
+cp build/index.html engine/moon.py engine/recap_due.py connect/capture.py "$res/"
 cp mac/Info.plist "$app/Contents/"
 cp LICENSE "$res/LICENSE"
 cp node_modules/lucide/LICENSE "$res/LICENSE-lucide"

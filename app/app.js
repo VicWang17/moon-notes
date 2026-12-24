@@ -690,9 +690,16 @@ function newPaper() {
     (edition.picture ? button('picture', '整版图片', 'Image') : '') +
     (pressing ? '<span>正在编排…</span>' : '') +
     '</div>' +
-    recapInfo() +
+    recapLine() +
     '<div class="sm danger">' +
-    esc(issueError || edition.error || edition.figureError || '') +
+    esc(
+      edition.review?.error ||
+        edition.review?.sync ||
+        issueError ||
+        edition.error ||
+        edition.figureError ||
+        '',
+    ) +
     '</div></section>'
   );
 }
@@ -936,7 +943,8 @@ function deskAction(a, b) {
   if (a === 'morePaper') {
     modal(
       '日报操作',
-      '<div class="options">' +
+      recapLine() +
+        '<div class="options">' +
         button('archive', '查看往期', 'History') +
         recapButton() +
         button('recheck', '刷新原稿', 'RefreshCw') +
@@ -1755,6 +1763,29 @@ function recapButton() {
     (manualReview ? '正在复盘…' : r.error ? '重试复盘' : r.available ? '更新复盘' : '生成复盘');
   return button('recap', label, 'NotebookText', '', '工作总结与每日技术点');
 }
+function recapLine() {
+  const r = edition?.review;
+  if (!r) return '';
+  const trigger =
+    r.trigger === 'scheduled' ? '定时复盘' : r.trigger === 'manual' ? '手动复盘' : '复盘';
+  const phase = reviewPhases[r.phase];
+  let status = '';
+  if (phase) status = trigger + ' · ' + phase;
+  else if (r.error) status = trigger + '失败';
+  else if (r.reused && r.checkedAt)
+    status = r.checkedAt + ' 已检查，材料无变化，沿用 ' + r.time + ' 的稿件';
+  else if (r.available && r.time) status = trigger + ' · ' + r.time + ' 已成稿';
+  const slot =
+    r.scheduledAt && edition.day === dateKey() ? '工作日 ' + r.scheduledAt + ' 自动复盘' : '';
+  const text = [status, slot].filter(Boolean).join('　·　');
+  return text
+    ? '<div class="sm recapState" role="status" title="' +
+        esc(r.startedAt ? '开始时间 ' + r.startedAt : '') +
+        '">' +
+        esc(text) +
+        '</div>'
+    : '';
+}
 function recapInfo() {
   const r = edition?.review;
   if (!r) return '';
@@ -1774,7 +1805,8 @@ function recapInfo() {
     Number(c.Antigravity) +
     ' 条　/　Git ' +
     Number(c.Git) +
-    ' 次提交　·　Gemini 成稿</p>'
+    ' 次提交　·　Gemini 成稿</p>' +
+    (r.reused ? recapLine() : '')
   );
 }
 async function recapAction() {
@@ -1818,6 +1850,58 @@ async function recapAction() {
     if (day === edition?.day) await readIssue(dayPick);
   }
 }
+
+// Watch the scheduled run even when no one pressed the manual button.
+let checkingRecap = false;
+async function refreshRecap() {
+  if (
+    checkingRecap ||
+    !vault ||
+    !edition?.review ||
+    manualReview ||
+    pressing ||
+    drawingNow ||
+    dialog.open ||
+    document.hidden ||
+    !['home', 'press'].includes(view)
+  )
+    return;
+  const day = edition.day;
+  checkingRecap = true;
+  try {
+    const next = await bridge('reviewStatus', { day });
+    if (day !== edition?.day || manualReview || pressing || drawingNow || dialog.open) return;
+    const prev = edition.review || {};
+    if (
+      next.phase === prev.phase &&
+      next.startedAt === prev.startedAt &&
+      next.checkedAt === prev.checkedAt &&
+      next.time === prev.time &&
+      next.sync === prev.sync
+    )
+      return;
+    if (next.phase === 'ready') {
+      await readIssue(dayPick);
+      await scanVault();
+    } else {
+      edition.review = next;
+      paintPress();
+    }
+  } catch {
+    // Keep the current edition. The regular issue refresh will retry.
+  } finally {
+    checkingRecap = false;
+  }
+}
+window.addEventListener('focus', () => refreshRecap());
+setInterval(() => {
+  const when = edition?.review?.scheduledAt;
+  const now = new Date();
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const [h, m] = when ? when.split(':').map(Number) : [];
+  const elapsed = minute - (h * 60 + m);
+  if (reviewPhases[edition?.review?.phase] || (elapsed >= 0 && elapsed < 10)) refreshRecap();
+}, 10000);
 
 function paperEntries() {
   return newPaper();
